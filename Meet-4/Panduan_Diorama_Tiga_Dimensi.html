@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>Diorama 3D Isometrik Audit Siklus Penjualan — PT Nusantara Jaya Distrindo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Briefing style tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --control-border: #c8c4b8;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --secondary-soft: #e6eff2;
+      --tertiary: #785008;
+      --tertiary-soft: #f5e6c4;
+      --error: #b42318;
+      --error-soft: #fdeceb;
+      --on-error: #ffffff;
+
+      /* Semantic & Data series */
+      --positive: #2b6e52;
+      --positive-soft: #e7f3ed;
+      --warning: #b86e00;
+      --warning-soft: #fdf2dc;
+      --focus: #1f4e5f;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, monospace;
+
+      /* Type scale (Tool / Dashboard) */
+      --display-size: clamp(1.25rem, 1.05rem + 0.5vw, 1.5rem);
+      --headline-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --subhead-size: 0.9375rem;
+      --body-size: 0.875rem;
+      --label-size: 0.72rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      /* Shape & Rules */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --badge-radius: 2px;
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Shadows & Motion */
+      --shadow-card: 0 1px 3px rgba(23, 24, 26, 0.04), 0 8px 28px rgba(23, 24, 26, 0.05);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Main Educational V8 + Briefing Viewer Grid */
+    .viewer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 416px;
+      height: 100dvh;
+      width: 100%;
+      background-color: var(--background);
+      overflow: hidden;
+    }
+
+    .viewer * {
+      min-width: 0;
+    }
+
+    /* Left: 3D WebGL Diorama Stage */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-color: var(--background);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #stage:active {
+      cursor: grabbing;
+    }
+
+    /* Stage Top Overlay: Compact HUD Dossier Banner & Flow Legend */
+    .stage-hud-top {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      pointer-events: auto;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs) var(--space-sm);
+      box-shadow: var(--shadow-card);
+    }
+
+    .dossier-pill {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--badge-radius);
+      white-space: nowrap;
+    }
+
+    .hud-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .flow-legend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      pointer-events: auto;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs) var(--space-sm);
+      box-shadow: var(--shadow-card);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid var(--outline);
+      display: inline-block;
+    }
+
+    .swatch-forward {
+      background-color: var(--data-1);
+    }
+
+    .swatch-backward {
+      background-color: var(--data-2);
+    }
+
+    /* Projected 3D Station Pins */
+    .pin-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .station-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.25rem 0.5rem;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(23, 24, 26, 0.14);
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .station-pin:hover {
+      background-color: var(--surface-container);
+      transform: translate(-50%, -108%);
+    }
+
+    .station-pin.active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .station-pin .pin-code {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0.0625rem 0.28rem;
+      border-radius: var(--badge-radius);
+      font-weight: 700;
+    }
+
+    .station-pin.pin-hub .pin-code {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+    }
+
+    .station-pin.pin-resolved {
+      border-color: var(--positive);
+    }
+
+    .station-pin.pin-resolved .pin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--positive);
+      display: inline-block;
+    }
+
+    .station-pin:not(.pin-resolved) .pin-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--error);
+      display: inline-block;
+    }
+
+    .station-pin.pin-hub .pin-dot {
+      background-color: var(--secondary);
+    }
+
+    /* Stage Bottom Gesture Bar */
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .gesture-hint {
+      pointer-events: auto;
+      margin: 0;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 0.35rem 0.65rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      box-shadow: var(--shadow-card);
+    }
+
+    .opinion-float {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background-color: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.35rem 0.75rem;
+      box-shadow: var(--shadow-card);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .opinion-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .opinion-badge.status-unadjusted {
+      background-color: var(--error-soft);
+      color: var(--error);
+    }
+
+    .opinion-badge.status-partial {
+      background-color: var(--warning-soft);
+      color: var(--tertiary);
+    }
+
+    .opinion-badge.status-wtpp {
+      background-color: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    /* Right Panel: Educational V8 + Briefing Dossier Sidebar */
+    .panel-shell {
+      padding: var(--space-md);
+      background-color: var(--background);
+      border-left: var(--card-border);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .panel {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      padding: var(--space-md) var(--space-lg);
+      gap: var(--space-md);
+    }
+
+    .dossier-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .dossier-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .panel-head h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .standfirst {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      line-height: 1.4;
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      background-color: var(--surface-container);
+      padding: 4px;
+      border-radius: var(--rounded-lg);
+      border: var(--card-border);
+    }
+
+    .tabs button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.5rem var(--space-sm);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 38px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .tabs button[aria-selected="true"] {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: 0 1px 2px rgba(23, 24, 26, 0.08);
+    }
+
+    /* Playback & Inspection Controls */
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      min-height: 40px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--control-border);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .btn.primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      padding: 0 var(--space-md);
+    }
+
+    .btn.primary:hover {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+
+    .btn.icon {
+      min-width: 40px;
+      padding: 0;
+    }
+
+    .btn.toggle[aria-pressed="true"] {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+
+    .btn.sm {
+      min-height: 34px;
+      font-size: 0.75rem;
+      padding: 0 var(--space-sm);
+    }
+
+    /* Field & Select Styling */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+
+    select.select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 2.25rem 0.5rem 0.75rem;
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--control-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+
+    /* Flow Direction Mode Selector */
+    .flow-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .flow-mode-btn {
+      appearance: none;
+      text-align: left;
+      padding: 0.5rem 0.625rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .flow-mode-btn span.sub {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    .flow-mode-btn.active {
+      background-color: var(--secondary-soft);
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    /* Station Readout Card */
+    .readout-card {
+      background-color: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .readout-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .readout-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .readout-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .readout-body {
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .tag-amber {
+      background-color: var(--tertiary-soft);
+      color: var(--tertiary);
+    }
+
+    .tag-red {
+      background-color: var(--error-soft);
+      color: var(--error);
+    }
+
+    .tag-green {
+      background-color: var(--positive-soft);
+      color: var(--positive);
+    }
+
+    .tag-slate {
+      background-color: var(--secondary-soft);
+      color: var(--secondary);
+    }
+
+    .clear-link {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--secondary);
+      cursor: pointer;
+      text-align: left;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Interactive AJE Simulation & Reconciliation Card */
+    .section-block {
+      border-top: var(--card-border);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .aje-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .aje-item {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .aje-item.applied {
+      border-color: var(--positive);
+      background-color: var(--positive-soft);
+    }
+
+    .aje-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .aje-check-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.82rem;
+      min-height: 36px;
+      flex: 1;
+    }
+
+    .aje-check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--positive);
+      cursor: pointer;
+    }
+
+    .aje-amount {
+      font-family: var(--font-label);
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .aje-entries {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      padding-left: 1.625rem;
+      line-height: 1.45;
+    }
+
+    /* Real-time Ledger Reconciliation Table */
+    .ledger-card {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      overflow: hidden;
+    }
+
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    table.ledger-table th {
+      text-align: left;
+      padding: 0.45rem 0.5rem;
+      background-color: var(--surface-container);
+      border-bottom: var(--section-rule);
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    table.ledger-table td {
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid var(--outline-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.ledger-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-weight: 600;
+    }
+
+    .delta-neg {
+      color: var(--error);
+    }
+
+    .delta-pos {
+      color: var(--positive);
+    }
+
+    /* Causal Walkthrough Steps (How It Works tab) */
+    .lesson-steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .step-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .step-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .step-btn.active {
+      border-color: var(--secondary);
+      background-color: var(--secondary-soft);
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background-color: var(--surface-container);
+      border-radius: var(--badge-radius);
+      padding: 0.2rem 0.25rem;
+      text-align: center;
+    }
+
+    .step-btn.active .index-num {
+      background-color: var(--secondary);
+      color: var(--on-primary);
+    }
+
+    .step-title {
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--on-surface);
+      display: block;
+    }
+
+    .step-sub {
+      font-size: 0.76rem;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-top: 0.125rem;
+    }
+
+    /* Audit Trail & Matrix Disclosures */
+    details.disclosure {
+      border-top: var(--card-border);
+      padding-top: var(--space-sm);
+    }
+
+    details.disclosure summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      padding: var(--space-xs) 0;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.disclosure summary::after {
+      content: '+';
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    details.disclosure[open] summary::after {
+      content: '−';
+    }
+
+    .audit-trail-log {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: var(--space-sm);
+      max-height: 170px;
+      overflow-y: auto;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      background-color: var(--surface-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+    }
+
+    .trail-entry {
+      border-bottom: 1px dashed var(--outline-variant);
+      padding-bottom: 0.25rem;
+      color: var(--on-surface);
+    }
+
+    .trail-entry:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .matrix-mini {
+      margin-top: var(--space-sm);
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .matrix-row {
+      background-color: var(--surface-container);
+      padding: 0.45rem 0.55rem;
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--secondary);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 880px) {
+      .viewer {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(48dvh, 52dvh) auto;
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+
+      .stage-wrap {
+        height: 50dvh;
+        min-height: 340px;
+      }
+
+      .panel-shell {
+        height: auto;
+        border-left: none;
+        border-top: var(--card-border);
+        padding: var(--space-sm);
+        overflow: visible;
+      }
+
+      .panel {
+        height: auto;
+        overflow: visible;
+        padding: var(--space-md);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stage-hud-top {
+        top: var(--space-xs);
+        left: var(--space-xs);
+        right: var(--space-xs);
+      }
+
+      .flow-legend {
+        display: none;
+      }
+
+      .stage-hud-bottom {
+        bottom: var(--space-xs);
+        left: var(--space-xs);
+        right: var(--space-xs);
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .gesture-hint {
+        display: none;
+      }
+
+      .flow-mode-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="viewer">
+    <!-- Left 3D Stage -->
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="stage" tabindex="0" aria-label="Diorama 3D Isometrik Audit Siklus Penjualan PT Nusantara Jaya Distrindo; seret untuk memutar kamera"></canvas>
+
+      <div class="stage-hud-top">
+        <div class="hud-chip-group">
+          <span class="dossier-pill">KAP REKSO &amp; REKAN</span>
+          <span class="hud-meta">KKP SIKLUS PENJUALAN · 31 DES 2023</span>
+        </div>
+        <div class="flow-legend" aria-label="Legenda Arah Pengujian">
+          <span class="legend-item"><span class="legend-swatch swatch-forward"></span>Alur Maju / Tracing (Akuntansi)</span>
+          <span class="legend-item"><span class="legend-swatch swatch-backward"></span>Alur Mundur / Vouching (Audit)</span>
+        </div>
+      </div>
+
+      <div class="pin-layer" id="pinLayer" aria-label="Penanda Stasiun Audit 3D"></div>
+
+      <div class="stage-hud-bottom">
+        <p class="gesture-hint">Seret: Putar · Gulir: Zoom · Klik: Inspeksi · Klik Ganda / R: Reset</p>
+        <div class="opinion-float">
+          <span>Opini Siklus:</span>
+          <span class="opinion-badge status-unadjusted" id="hudOpinionBadge">Belum Disesuaikan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Educational V8 / Briefing Panel -->
+    <aside class="panel-shell" aria-label="Panel Kontrol dan Kertas Kerja Audit">
+      <div class="panel">
+        <div class="dossier-bar">
+          <div class="dossier-left">
+            <span class="dossier-pill">AUDITING 2 · BAB 14</span>
+            <span class="dossier-meta">KELAS G</span>
+          </div>
+          <span class="dossier-meta" id="activeStationTag">IKHTISAR</span>
+        </div>
+
+        <header class="panel-head">
+          <h1>Diorama 3D Audit Siklus Penjualan</h1>
+          <p class="standfirst">PT Nusantara Jaya Distrindo — Simulasi Pengujian Pengendalian (TOC), Pengujian Substantif (STOT), &amp; Usulan AJE per 31 Desember 2023.</p>
+        </header>
+
+        <div class="tabs" role="tablist" aria-label="Mode Pembelajaran">
+          <button id="tab-explore" type="button" role="tab" aria-selected="true" aria-controls="explore-panel">Eksplorasi &amp; AJE</button>
+          <button id="tab-learn" type="button" role="tab" aria-selected="false" aria-controls="learn-panel" tabindex="-1">Alur Audit (Cara Kerja)</button>
+        </div>
+
+        <div class="controls-row" role="group" aria-label="Kontrol Simulasi 3D">
+          <button class="btn primary" id="btnPlay" type="button">Jeda Alur</button>
+          <button class="btn icon" id="btnPrev" type="button" aria-label="Langkah atau Stasiun Sebelumnya" title="Sebelumnya">‹</button>
+          <button class="btn icon" id="btnNext" type="button" aria-label="Langkah atau Stasiun Berikutnya" title="Berikutnya">›</button>
+          <button class="btn icon" id="btnReset" type="button" aria-label="Reset Kamera Isometrik" title="Reset Kamera (R)">↺</button>
+          <button class="btn toggle" id="btnXray" type="button" aria-pressed="false" title="Tembus partisi &amp; wadah penyimpanan">Inside / X-Ray</button>
+        </div>
+
+        <!-- TAB 1: EXPLORE & AJE -->
+        <section id="explore-panel" role="tabpanel" aria-labelledby="tab-explore">
+          <div class="field-group">
+            <label class="field-label" for="stationSelect">Inspeksi Stasiun &amp; Artifak 3D</label>
+            <select class="select-input" id="stationSelect">
+              <option value="overview">Ikhtisar Keseluruhan Diorama (5 Stasiun + Hub)</option>
+              <option value="S1">Stasiun 1: Meja Billing — Faktur INV-18102 (ANM-01)</option>
+              <option value="S2">Stasiun 2: Area Gudang — Surat Jalan BL-9018 (ANM-02)</option>
+              <option value="S3">Stasiun 3: Meja Otorisasi Kredit — INV-18103 (ANM-03)</option>
+              <option value="S4">Stasiun 4: Pos Cutoff Akhir Tahun — BL-9020 (ANM-04)</option>
+              <option value="S5">Stasiun 5: Meja Kas &amp; Bank — Cek CK-7800 (ANM-05)</option>
+              <option value="HUB">Pusat Buku Besar &amp; Rekonsiliasi Laporan Keuangan</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- TAB 2: HOW IT WORKS (CAUSAL AUDIT WALKTHROUGH) -->
+        <section id="learn-panel" role="tabpanel" aria-labelledby="tab-learn" hidden>
+          <div class="field-group">
+            <span class="field-label">Panduan Kausal Siklus Akuntansi vs Siklus Audit</span>
+            <div class="lesson-steps" id="lessonSteps" role="group" aria-label="Langkah Walkthrough Audit"></div>
+          </div>
+        </section>
+
+        <!-- Flow Direction Toggle -->
+        <div class="field-group">
+          <span class="field-label">Partikel Arah Pengujian (Arens Bab 14)</span>
+          <div class="flow-mode-grid" role="group" aria-label="Mode Alur Partikel">
+            <button type="button" class="flow-mode-btn active" data-flow="both">
+              <span>Simultan (Maju + Mundur)</span>
+              <span class="sub">Bandingkan Tracing vs Vouching</span>
+            </button>
+            <button type="button" class="flow-mode-btn" data-flow="forward">
+              <span>Alur Maju — Tracing</span>
+              <span class="sub">Dokumen Sumber → Jurnal → LK</span>
+            </button>
+            <button type="button" class="flow-mode-btn" data-flow="backward">
+              <span>Alur Mundur — Vouching</span>
+              <span class="sub">LK → Buku Besar → Jurnal → BL</span>
+            </button>
+            <button type="button" class="flow-mode-btn" data-flow="off">
+              <span>Nonaktifkan Panah</span>
+              <span class="sub">Fokus inspeksi artifak statis</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Station / Step Inspection Readout -->
+        <div class="readout-card" id="readoutCard">
+          <div class="readout-header">
+            <div>
+              <p class="readout-meta" id="readoutMeta">IKHTISAR DIORAMA · 5 ANOMALI</p>
+              <h2 class="readout-title" id="readoutTitle">Siklus Penjualan &amp; Penagihan (n/30)</h2>
+            </div>
+          </div>
+          <div class="tag-row" id="readoutTags"></div>
+          <p class="readout-body" id="readoutExplain"></p>
+          <button type="button" class="clear-link" id="btnClearSelection" hidden>← Kembali ke ikhtisar seluruh diorama</button>
+        </div>
+
+        <!-- Interactive AJE Simulation & Real-time Ledger Reconciliation -->
+        <div class="section-block">
+          <div class="section-title-row">
+            <h2 class="section-heading">Simulasi Usulan AJE &amp; Rekonsiliasi</h2>
+            <button type="button" class="btn sm" id="btnToggleAllAje">Terapkan Semua AJE</button>
+          </div>
+
+          <div class="aje-list" id="ajeList">
+            <div class="aje-item" id="ajeCard1">
+              <div class="aje-toggle-row">
+                <label class="aje-check-label" for="chkAje1">
+                  <input type="checkbox" id="chkAje1">
+                  <span>AJE-1 · Eliminasi Bill &amp; Hold (INV-18102)</span>
+                </label>
+                <span class="aje-amount">Rp 450.000.000</span>
+              </div>
+              <div class="aje-entries">
+                (Dr) 41100 Penjualan Kredit · Rp 450jt<br>
+                (Cr) 11200 Piutang Usaha · Rp 450jt · <em>Asersi Occurrence</em>
+              </div>
+            </div>
+
+            <div class="aje-item" id="ajeCard2">
+              <div class="aje-toggle-row">
+                <label class="aje-check-label" for="chkAje2">
+                  <input type="checkbox" id="chkAje2">
+                  <span>AJE-2 · Unbilled Shipment (BL-9018)</span>
+                </label>
+                <span class="aje-amount">Rp 180.000.000</span>
+              </div>
+              <div class="aje-entries">
+                (Dr) 11200 Piutang Usaha · Rp 180jt<br>
+                (Cr) 41100 Penjualan Kredit · Rp 180jt · <em>Asersi Completeness</em>
+              </div>
+            </div>
+
+            <div class="aje-item" id="ajeCard3">
+              <div class="aje-toggle-row">
+                <label class="aje-check-label" for="chkAje3">
+                  <input type="checkbox" id="chkAje3">
+                  <span>AJE-3 · Koreksi Cutoff (BL-9020)</span>
+                </label>
+                <span class="aje-amount">Rp 220.000.000</span>
+              </div>
+              <div class="aje-entries">
+                (Dr) 11200 Piutang Usaha · Rp 220jt<br>
+                (Cr) 41100 Penjualan Kredit · Rp 220jt · <em>Asersi Cutoff</em>
+              </div>
+            </div>
+          </div>
+
+          <div class="ledger-card">
+            <table class="ledger-table" aria-label="Rekonsiliasi Saldo Buku Besar per 31 Desember 2023">
+              <thead>
+                <tr>
+                  <th>Akun</th>
+                  <th class="num">Unaudited</th>
+                  <th class="num">Net AJE</th>
+                  <th class="num">Audited</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>11200 Piutang Usaha</strong></td>
+                  <td class="num">980jt</td>
+                  <td class="num" id="netArCell">Rp 0</td>
+                  <td class="num" id="auditedArCell">980jt</td>
+                </tr>
+                <tr>
+                  <td><strong>41100 Penjualan Kredit</strong></td>
+                  <td class="num">4.200jt</td>
+                  <td class="num" id="netSalesCell">Rp 0</td>
+                  <td class="num" id="auditedSalesCell">4.200jt</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="readout-card" style="padding: var(--space-sm) var(--space-md);">
+            <div class="readout-header" style="align-items: center;">
+              <span class="field-label">Kesimpulan Opini Siklus</span>
+              <span class="opinion-badge status-unadjusted" id="panelOpinionBadge">Belum Disesuaikan</span>
+            </div>
+            <p class="readout-body" id="opinionDetailText" style="font-size: 0.78rem; color: var(--on-surface-variant);">
+              Aktifkan AJE-1, AJE-2, dan AJE-3 untuk mengoreksi salah saji material sebesar Rp 50.000.000 neto sehingga Laporan Keuangan tersaji secara wajar (WTP-P).
+            </p>
+          </div>
+        </div>
+
+        <!-- Audit Trail & Matrix Disclosure -->
+        <details class="disclosure" id="trailDisclosure">
+          <summary>Jejak Audit &amp; Catatan Pengendalian (ANM-03 &amp; ANM-05)</summary>
+          <div class="matrix-mini">
+            <div class="matrix-row">
+              <strong>ANM-03 (TOC Otorisasi Kredit):</strong> Faktur INV-18103 (Rp 80jt) untuk CV Utama Karya melampaui limit Rp 50jt tanpa persetujuan Manajer Kredit → <em>Management Letter &amp; uji cadangan kerugian piutang</em>.
+            </div>
+            <div class="matrix-row">
+              <strong>ANM-05 (Proof of Cash Receipts):</strong> Cek CK-7800 (Rp 75jt) dari CV Toko Mandiri disetor 27 Des 2023 namun di-post 10 Jan 2024 → <em>Risiko lapping kas &amp; pengujian pisah batas kas</em>.
+            </div>
+          </div>
+          <div class="audit-trail-log" id="auditTrailLog" aria-live="polite"></div>
+        </details>
+
+        <details class="disclosure">
+          <summary>Matriks TOC &amp; STOT (Arens Bab 14) &amp; Sumber</summary>
+          <div class="matrix-mini">
+            <div class="matrix-row"><strong>Occurrence:</strong> TOC cek SO+BL · STOT Vouching Jurnal → Faktur → BL</div>
+            <div class="matrix-row"><strong>Completeness:</strong> TOC prenumbered BL · STOT Tracing BL → Faktur → AR</div>
+            <div class="matrix-row"><strong>Accuracy:</strong> TOC lock master harga &amp; limit · STOT hitung ulang Qty×Harga</div>
+            <div class="matrix-row"><strong>Timing/Cutoff:</strong> TOC serah terima BL harian · STOT Cutoff sebelum/sesudah 31 Des</div>
+            <div class="matrix-row"><strong>Cash Completeness:</strong> TOC prelisting kas &amp; stempel · STOT Tracing ke Deposit Slip &amp; Bank</div>
+            <div class="matrix-row"><strong>Sumber Data:</strong> Kertas Kerja Pemeriksaan Siklus Penjualan PT Nusantara Jaya Distrindo (KAP Rekso &amp; Rekan) &amp; Alvin A. Arens et al. (Auditing &amp; Assurance Services, 18th Ed., Bab 14).</div>
+          </div>
+        </details>
+
+        <p class="sr-only" role="status" aria-live="polite" id="announcer"></p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. DOMAIN DATA (Grounded in KKP PT Nusantara Jaya Distrindo & Arens Ch.14)
+         ========================================================================= */
+      const STATIONS = {
+        overview: {
+          id: 'overview',
+          code: 'IKHTISAR',
+          meta: `DIORAMA AUDIT · PT NUSANTARA JAYA DISTRINDO · 31 DES 2023`,
+          title: `Siklus Penjualan & Penagihan (Termin n/30)`,
+          tags: [
+            { text: `5 Anomali Terukur`, cls: `tag-amber` },
+            { text: `3 Usulan AJE`, cls: `tag-slate` },
+            { text: `KAP Rekso & Rekan`, cls: `tag-slate` }
+          ],
+          explain: `Klik stasiun atau artifak dokumen 3D untuk menginspeksi temuan audit. Panah biru-slate menunjukkan Alur Maju (Tracing / Siklus Akuntansi dari Dokumen Sumber ke Laporan Keuangan), sedangkan panah emas-merah menunjukkan Alur Mundur (Vouching / Siklus Audit dari Laporan Keuangan ke Dokumen Sumber).`,
+          camTarget: [0, 0.7, 0],
+          camOffset: [16.5, 13.5, 16.5]
+        },
+        S1: {
+          id: 'S1',
+          code: 'ANM-01',
+          meta: `STASIUN 1 · MEJA BILLING & PENJUALAN · OCCURRENCE`,
+          title: `Faktur INV-18102 — Bill & Hold Fiktif (PT Global Mega)`,
+          tags: [
+            { text: `Rp 450.000.000`, cls: `tag-red` },
+            { text: `Vouching GAGAL`, cls: `tag-red` },
+            { text: `Memicu AJE-1`, cls: `tag-amber` }
+          ],
+          explain: `Faktur INV-18102 tertanggal 28 Des 2023 dicatat di Jurnal Penjualan senilai Rp 450.000.000. Saat auditor melakukan STOT Vouching (Jurnal → Faktur → Surat Jalan), TIDAK ditemukan Bill of Lading karena barang baru akan dikirim Januari 2024. Menyebabkan overstatement Penjualan dan Piutang Usaha.`,
+          camTarget: [-5.2, 1.0, -0.7],
+          camOffset: [6.2, 5.2, 6.8],
+          ajeKey: 'aje1'
+        },
+        S2: {
+          id: 'S2',
+          code: 'ANM-02',
+          meta: `STASIUN 2 · AREA GUDANG & PENGIRIMAN · COMPLETENESS`,
+          title: `Surat Jalan BL-9018 — Unbilled Shipment (PT Perkasa Sejahtera)`,
+          tags: [
+            { text: `Rp 180.000.000`, cls: `tag-red` },
+            { text: `Tracing GAGAL`, cls: `tag-red` },
+            { text: `Memicu AJE-2`, cls: `tag-amber` }
+          ],
+          explain: `Barang telah dikirim keluar gudang pada 29 Des 2023 dengan Surat Jalan bernomor urut BL-9018 senilai Rp 180.000.000. Saat dilakukan STOT Tracing (BL → Faktur → Jurnal), pengiriman ini belum diterbitkan faktur dan belum dicatat di Jurnal Penjualan 2023 (understatement).`,
+          camTarget: [-5.2, 1.0, 3.2],
+          camOffset: [6.4, 5.2, 6.8],
+          ajeKey: 'aje2'
+        },
+        S3: {
+          id: 'S3',
+          code: 'ANM-03',
+          meta: `STASIUN 3 · MEJA OTORISASI KREDIT · ACCURACY / CREDIT`,
+          title: `Faktur INV-18103 — Melampaui Limit Kredit (CV Utama Karya)`,
+          tags: [
+            { text: `Rp 80jt vs Limit Rp 50jt`, cls: `tag-red` },
+            { text: `TOC Kredit GAGAL`, cls: `tag-red` },
+            { text: `Risiko BDE`, cls: `tag-amber` }
+          ],
+          explain: `Faktur INV-18103 sebesar Rp 80.000.000 diterbitkan untuk CV Utama Karya padahal kartu limit kredit hanya Rp 50.000.000 dan tidak terdapat persetujuan tertulis Manajer Kredit. Pengujian Pengendalian (TOC) gagal sehingga meningkatkan risiko piutang tak tertagih.`,
+          camTarget: [0.0, 1.0, 3.1],
+          camOffset: [5.8, 5.0, 6.6]
+        },
+        S4: {
+          id: 'S4',
+          code: 'ANM-04',
+          meta: `STASIUN 4 · POS CUTOFF AKHIR TAHUN · TIMING / CUTOFF`,
+          title: `BL-9020 & INV-18104 — Kesalahan Pisah Batas Tahun Buku`,
+          tags: [
+            { text: `Rp 220.000.000`, cls: `tag-red` },
+            { text: `Cutoff Test GAGAL`, cls: `tag-red` },
+            { text: `Memicu AJE-3`, cls: `tag-amber` }
+          ],
+          explain: `Pengiriman barang dilakukan 30 Des 2023 (BL-9020) senilai Rp 220.000.000, namun bagian billing baru menerbitkan Faktur INV-18104 dan mencatatnya pada 3 Jan 2024. STOT Cutoff Test mengungkap pergeseran pengakuan pendapatan periode 2023 ke 2024 (understatement 2023).`,
+          camTarget: [5.2, 1.1, 2.8],
+          camOffset: [6.4, 5.2, 6.8],
+          ajeKey: 'aje3'
+        },
+        S5: {
+          id: 'S5',
+          code: 'ANM-05',
+          meta: `STASIUN 5 · MEJA PENERIMAAN KAS & BANK · CASH COMPLETENESS`,
+          title: `Cek Bank CK-7800 — Indikasi Lapping Kas (CV Toko Mandiri)`,
+          tags: [
+            { text: `Rp 75.000.000`, cls: `tag-red` },
+            { text: `Proof of Cash GAGAL`, cls: `tag-red` },
+            { text: `Jeda 14 Hari`, cls: `tag-amber` }
+          ],
+          explain: `Cek CK-7800 sebesar Rp 75.000.000 dari CV Toko Mandiri telah disetor ke bank pada 27 Des 2023, tetapi baru di-posting ke Jurnal Penerimaan Kas dan Sub-ledger Piutang pada 10 Jan 2024. Mengindikasikan kelemahan pengendalian kas dan risiko skema lapping.`,
+          camTarget: [5.2, 1.0, -1.1],
+          camOffset: [6.2, 5.0, 6.6]
+        },
+        HUB: {
+          id: 'HUB',
+          code: 'LEDGER HUB',
+          meta: `PUSAT BUKU BESAR & LAPORAN KEUANGAN · REKONSILIASI`,
+          title: `Buku Besar Akun 11200 & 41100 — Unaudited ke Audited`,
+          tags: [
+            { text: `Piutang: 980jt → 930jt`, cls: `tag-slate` },
+            { text: `Penjualan: 4.200jt → 4.150jt`, cls: `tag-slate` },
+            { text: `Net AJE: -50jt`, cls: `tag-green` }
+          ],
+          explain: `Titik temu Siklus Akuntansi (berakhir di Laporan Keuangan Unaudited) dan titik awal Siklus Audit (alur verifikasi mundur). Aktifkan AJE-1 (-450jt), AJE-2 (+180jt), dan AJE-3 (+220jt) untuk melihat batang neraca 3D menyelaraskan saldo menuju opini Wajar Tanpa Pengecualian dengan Penyesuaian (WTP-P).`,
+          camTarget: [0.0, 1.5, -3.6],
+          camOffset: [7.5, 5.8, 7.8]
+        }
+      };
+
+      const WALKTHROUGH_STEPS = [
+        {
+          step: '01',
+          title: `Alur Maju (Siklus Akuntansi) — Konstruktif`,
+          sub: `Dokumen Sumber (BL) → Jurnal → Buku Besar → LK Unaudited`,
+          stationId: 'S2',
+          flow: 'forward',
+          detail: `Akuntan memulai dari transaksi bisnis nyata: pengiriman barang di Stasiun 2 (BL-9018), dicatat ke Jurnal Penjualan di Stasiun 1, diringkas ke Buku Besar, dan disajikan sebagai Laporan Keuangan Unaudited.`
+        },
+        {
+          step: '02',
+          title: `Alur Mundur (Siklus Audit) — Verifikatif`,
+          sub: `LK Unaudited → Buku Besar → Jurnal → Dokumen Sumber`,
+          stationId: 'HUB',
+          flow: 'backward',
+          detail: `Auditor KAP Rekso & Rekan bergerak berlawanan arah: memulai dari angka di Laporan Keuangan Unaudited pada Ledger Hub, mencocokkan Buku Pembantu Piutang, dan memverifikasi ke dokumen fisik.`
+        },
+        {
+          step: '03',
+          title: `STOT Vouching — Uji Keterjadian (ANM-01)`,
+          sub: `Menarik mundur INV-18102 Rp 450jt → Tidak ada Surat Jalan`,
+          stationId: 'S1',
+          flow: 'backward',
+          detail: `Vouching mendeteksi lebih saji (overstatement). Faktur INV-18102 tercatat di Jurnal tanpa didukung Bill of Lading. Koreksi wajib melalui AJE-1 (Dr Penjualan Kredit Rp 450jt / Cr Piutang Usaha Rp 450jt).`
+        },
+        {
+          step: '04',
+          title: `STOT Tracing — Uji Kelengkapan (ANM-02)`,
+          sub: `Menelusuri BL-9018 Rp 180jt ke depan → Belum difakturkan`,
+          stationId: 'S2',
+          flow: 'forward',
+          detail: `Tracing mendeteksi kurang saji (understatement). Pengiriman BL-9018 ke PT Perkasa Sejahtera sudah keluar gudang pada 29 Des, namun terlewat dari billing. Koreksi melalui AJE-2 (+Rp 180jt).`
+        },
+        {
+          step: '05',
+          title: `TOC Kredit & STOT Cutoff (ANM-03 & ANM-04)`,
+          sub: `Pelampauan Limit Rp 50jt & Pergeseran Cutoff 30 Des → 3 Jan`,
+          stationId: 'S4',
+          flow: 'both',
+          detail: `Pengujian TOC menemukan INV-18103 (Rp 80jt) menembus limit Rp 50jt tanpa otorisasi. Sementara Cutoff Test di Stasiun 4 menemukan pengiriman 30 Des (BL-9020) baru dibukukan 3 Jan (INV-18104), memicu AJE-3 (+Rp 220jt).`
+        },
+        {
+          step: '06',
+          title: `Proof of Cash & Rekonsiliasi Akhir WTP-P (ANM-05)`,
+          sub: `Cek CK-7800 disetor 27 Des vs posting 10 Jan + Opini WTP-P`,
+          stationId: 'S5',
+          flow: 'both',
+          detail: `Cek CK-7800 Rp 75jt mengindikasikan risiko lapping kas. Setelah AJE-1, AJE-2, dan AJE-3 disetujui manajemen, Piutang Usaha terkoreksi menjadi Rp 930jt dan Penjualan Rp 4.150jt dengan opini WTP-P.`
+        }
+      ];
+
+      /* =========================================================================
+         2. APPLICATION STATE & PERSISTENCE
+         ========================================================================= */
+      const appState = {
+        activeTab: 'explore',
+        selectedId: 'overview',
+        activeStepIdx: 0,
+        flowMode: 'both',
+        playing: true,
+        xray: false,
+        aje1: false,
+        aje2: false,
+        aje3: false,
+        trail: []
+      };
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function formatRupiah(amount) {
+        const abs = Math.abs(amount);
+        const formatted = abs.toLocaleString('id-ID');
+        return (amount < 0 ? '-Rp ' : amount > 0 ? '+Rp ' : 'Rp ') + formatted;
+      }
+
+      function formatJuta(amount) {
+        const juta = amount / 1000000;
+        const prefix = juta < 0 ? '-' : '';
+        return prefix + Math.abs(juta).toLocaleString('id-ID') + 'jt';
+      }
+
+      function addTrailLog(message) {
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        appState.trail.unshift({ ts: ts, msg: message });
+        if (appState.trail.length > 24) appState.trail.length = 24;
+        renderTrailLog();
+      }
+
+      async function saveAppState() {
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+            await window.notebookAppApi.setAppState({
+              activeTab: appState.activeTab,
+              selectedId: appState.selectedId,
+              activeStepIdx: appState.activeStepIdx,
+              flowMode: appState.flowMode,
+              playing: appState.playing,
+              xray: appState.xray,
+              aje1: appState.aje1,
+              aje2: appState.aje2,
+              aje3: appState.aje3,
+              trail: appState.trail.slice(0, 12)
+            });
+          }
+        } catch (err) {
+          // Graceful noop if sandbox state is unavailable
+        }
+      }
+
+      /* =========================================================================
+         3. THREE.JS STROKED-TOON SCENE & PROCEDURAL BEVELLED DIORAMA
+         ========================================================================= */
+      const canvas = document.getElementById('stage');
+      const stageWrap = document.getElementById('stageWrap');
+      const pinLayer = document.getElementById('pinLayer');
+
+      let renderer, scene, camera, toonGradient;
+      const stationGroups = {};
+      const stationAnchors = {};
+      const shellMeshes = [];
+      const interactiveMeshes = [];
+      const originalMatMap = new WeakMap();
+      const highlightOverlays = [];
+      const animatedActors = {
+        beaconMesh: null,
+        beaconHalo: null,
+        arBarMesh: null,
+        salesBarMesh: null,
+        hubSealRing: null,
+        forwardArrows: [],
+        backwardArrows: [],
+        forwardCurve: null,
+        backwardCurve: null
+      };
+
+      // Orbit & Camera Tween State
+      const orbitState = {
+        theta: Math.PI / 4,
+        phi: 0.94,
+        radius: 23.5,
+        target: new THREE.Vector3(0, 0.7, 0),
+        goalTheta: Math.PI / 4,
+        goalPhi: 0.94,
+        goalRadius: 23.5,
+        goalTarget: new THREE.Vector3(0, 0.7, 0),
+        tweening: false,
+        dragging: false,
+        pointerDownPos: { x: 0, y: 0 },
+        lastPointerPos: { x: 0, y: 0 },
+        pointers: new Map(),
+        lastPinchDist: 0
+      };
+
+      const HERO_ORBIT = {
+        theta: Math.PI / 4,
+        phi: 0.94,
+        radius: 23.5,
+        target: new THREE.Vector3(0, 0.7, 0)
+      };
+
+      function createToonRamp() {
+        const data = new Uint8Array([72, 128, 188, 246]);
+        const tex = new THREE.DataTexture(data, 4, 1, THREE.RedFormat);
+        tex.minFilter = THREE.NearestFilter;
+        tex.magFilter = THREE.NearestFilter;
+        tex.generateMipmaps = false;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function makeToonMat(hex, opts) {
+        const o = opts || {};
+        const mat = new THREE.MeshToonMaterial({
+          color: hex,
+          gradientMap: toonGradient,
+          transparent: Boolean(o.transparent),
+          opacity: o.opacity !== undefined ? o.opacity : 1,
+          side: o.side !== undefined ? o.side : THREE.FrontSide
+        });
+        if (o.transparent) {
+          mat.depthWrite = false;
+        }
+        return mat;
+      }
+
+      function attachCharcoalEdges(mesh, thresholdDeg, opacity) {
+        if (!mesh || !mesh.geometry) return null;
+        const deg = thresholdDeg !== undefined ? thresholdDeg : 24;
+        const op = opacity !== undefined ? opacity : 0.78;
+        const edgesGeo = new THREE.EdgesGeometry(mesh.geometry, deg);
+        const edgesMat = new THREE.LineBasicMaterial({
+          color: 0x242629,
+          transparent: op < 1,
+          opacity: op
+        });
+        const lines = new THREE.LineSegments(edgesGeo, edgesMat);
+        lines.userData.isEdgeLine = true;
+        mesh.add(lines);
+        return lines;
+      }
+
+      function createBeveledBoxGeo(w, h, d, r, bevel) {
+        const rad = r !== undefined ? r : 0.05;
+        const bev = bevel !== undefined ? bevel : 0.025;
+        const hw = Math.max(0.01, w / 2 - bev);
+        const hd = Math.max(0.01, d / 2 - bev);
+        const rr = Math.min(rad, hw * 0.45, hd * 0.45);
+
+        const shape = new THREE.Shape();
+        shape.moveTo(-hw + rr, -hd);
+        shape.lineTo(hw - rr, -hd);
+        shape.quadraticCurveTo(hw, -hd, hw, -hd + rr);
+        shape.lineTo(hw, hd - rr);
+        shape.quadraticCurveTo(hw, hd, hw - rr, hd);
+        shape.lineTo(-hw + rr, hd);
+        shape.quadraticCurveTo(-hw, hd, -hw, hd - rr);
+        shape.lineTo(-hw, -hd + rr);
+        shape.quadraticCurveTo(-hw, -hd, -hw + rr, -hd);
+
+        const innerH = Math.max(0.01, h - bev * 2);
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: innerH,
+          bevelEnabled: true,
+          bevelThickness: bev,
+          bevelSize: bev,
+          bevelSegments: 2,
+          curveSegments: 4
+        });
+        geo.rotateX(-Math.PI / 2);
+        geo.center();
+        return geo;
+      }
+
+      function buildMesh(geo, mat, opts) {
+        const o = opts || {};
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = o.castShadow !== undefined ? o.castShadow : true;
+        mesh.receiveShadow = o.receiveShadow !== undefined ? o.receiveShadow : true;
+        if (o.pos) mesh.position.set(o.pos[0], o.pos[1], o.pos[2]);
+        if (o.rot) mesh.rotation.set(o.rot[0], o.rot[1], o.rot[2]);
+        if (o.outline !== false) {
+          attachCharcoalEdges(mesh, o.edgeDeg || 24, o.edgeOpacity || 0.78);
+        }
+        return mesh;
+      }
+
+      function createContactShadowDisc(radius, opacity) {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const ctx = c.getContext('2d');
+        const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+        grad.addColorStop(0, 'rgba(23,24,26,' + (opacity || 0.35) + ')');
+        grad.addColorStop(0.65, 'rgba(23,24,26,0.12)');
+        grad.addColorStop(1, 'rgba(23,24,26,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 64, 64);
+        const tex = new THREE.CanvasTexture(c);
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          depthWrite: false
+        });
+        const disc = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2), mat);
+        disc.rotation.x = -Math.PI / 2;
+        disc.userData.isContactShadow = true;
+        return disc;
+      }
+
+      function registerStationMeshes(stationId, group, shellList) {
+        group.userData.stationId = stationId;
+        group.traverse(function (obj) {
+          if (obj.isMesh && !obj.userData.isEdgeLine && !obj.userData.isContactShadow && !obj.userData.isFx) {
+            obj.userData.stationId = stationId;
+            originalMatMap.set(obj, {
+              material: obj.material,
+              castShadow: obj.castShadow,
+              receiveShadow: obj.receiveShadow
+            });
+            interactiveMeshes.push(obj);
+          }
+        });
+        if (shellList && shellList.length) {
+          shellList.forEach(function (sm) {
+            sm.userData.isShell = true;
+            shellMeshes.push(sm);
+          });
+        }
+      }
+
+      function createDeskAssembly(w, d, legH, topHex, legHex) {
+        const desk = new THREE.Group();
+        const topGeo = createBeveledBoxGeo(w, 0.1, d, 0.05, 0.02);
+        const topMesh = buildMesh(topGeo, makeToonMat(topHex), { pos: [0, legH + 0.05, 0] });
+        desk.add(topMesh);
+
+        const apronGeo = createBeveledBoxGeo(w - 0.24, 0.08, d - 0.24, 0.02, 0.01);
+        desk.add(buildMesh(apronGeo, makeToonMat(legHex), { pos: [0, legH - 0.04, 0] }));
+
+        const legGeo = createBeveledBoxGeo(0.08, legH, 0.08, 0.02, 0.01);
+        const legMat = makeToonMat(legHex);
+        const lx = w / 2 - 0.14;
+        const lz = d / 2 - 0.14;
+        [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(function (p) {
+          desk.add(buildMesh(legGeo, legMat, { pos: [p[0], legH / 2, p[1]] }));
+        });
+        return desk;
+      }
+
+      function createDocumentArtifact3D(w, h, paperHex, bandHex, stampHex, linesCount) {
+        const doc = new THREE.Group();
+        // Backing clip board / folio
+        const boardGeo = createBeveledBoxGeo(w + 0.06, 0.03, h + 0.06, 0.03, 0.008);
+        doc.add(buildMesh(boardGeo, makeToonMat(0x3a3d42), { pos: [0, 0.015, 0] }));
+        // Paper sheet
+        const sheetGeo = createBeveledBoxGeo(w, 0.024, h, 0.02, 0.006);
+        doc.add(buildMesh(sheetGeo, makeToonMat(paperHex), { pos: [0, 0.035, 0] }));
+        // Header stripe
+        const bandGeo = createBeveledBoxGeo(w - 0.06, 0.012, h * 0.18, 0.01, 0.004);
+        doc.add(buildMesh(bandGeo, makeToonMat(bandHex), { pos: [0, 0.05, -h * 0.34] }));
+        // Text bar reliefs
+        const count = linesCount || 3;
+        const lineMat = makeToonMat(0x6e737a);
+        for (let i = 0; i < count; i++) {
+          const lw = w * (i % 2 === 0 ? 0.72 : 0.54);
+          const lGeo = new THREE.BoxGeometry(lw, 0.01, 0.035);
+          doc.add(buildMesh(lGeo, lineMat, {
+            pos: [-w * 0.06, 0.048, -h * 0.1 + i * 0.12],
+            outline: false
+          }));
+        }
+        // Circular audit stamp disc
+        const stampGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.015, 16);
+        doc.add(buildMesh(stampGeo, makeToonMat(stampHex), {
+          pos: [w * 0.24, 0.052, h * 0.24],
+          edgeDeg: 35
+        }));
+        return doc;
+      }
+
+      function createMonitor3D(screenHex) {
+        const mon = new THREE.Group();
+        const baseGeo = createBeveledBoxGeo(0.32, 0.04, 0.24, 0.03, 0.008);
+        mon.add(buildMesh(baseGeo, makeToonMat(0x35393e), { pos: [0, 0.02, 0] }));
+        const neckGeo = createBeveledBoxGeo(0.06, 0.18, 0.05, 0.01, 0.005);
+        mon.add(buildMesh(neckGeo, makeToonMat(0x474c52), { pos: [0, 0.12, -0.04] }));
+        const frameGeo = createBeveledBoxGeo(0.68, 0.44, 0.06, 0.03, 0.012);
+        mon.add(buildMesh(frameGeo, makeToonMat(0x2d3035), { pos: [0, 0.38, 0] }));
+        const scrGeo = new THREE.BoxGeometry(0.58, 0.34, 0.015);
+        mon.add(buildMesh(scrGeo, makeToonMat(screenHex), { pos: [0, 0.38, 0.03], outline: false }));
+        return mon;
+      }
+
+      function createCrate3D(w, h, d, bodyHex, strapHex) {
+        const crate = new THREE.Group();
+        const geo = createBeveledBoxGeo(w, h, d, 0.04, 0.02);
+        crate.add(buildMesh(geo, makeToonMat(bodyHex), { pos: [0, h / 2, 0] }));
+        // Cross strapping bands
+        const band1 = createBeveledBoxGeo(w + 0.02, h + 0.01, 0.07, 0.01, 0.005);
+        crate.add(buildMesh(band1, makeToonMat(strapHex), { pos: [0, h / 2, 0], outline: false }));
+        return crate;
+      }
+
+      function createArrowGeometry() {
+        const shape = new THREE.Shape();
+        // Arrow pointing along +Z after rotation
+        shape.moveTo(0, 0.22);
+        shape.lineTo(0.16, -0.02);
+        shape.lineTo(0.065, -0.02);
+        shape.lineTo(0.065, -0.2);
+        shape.lineTo(-0.065, -0.2);
+        shape.lineTo(-0.065, -0.02);
+        shape.lineTo(-0.16, -0.02);
+        shape.closePath();
+
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: 0.05,
+          bevelEnabled: true,
+          bevelThickness: 0.01,
+          bevelSize: 0.01,
+          bevelSegments: 1
+        });
+        geo.rotateX(Math.PI / 2);
+        geo.center();
+        return geo;
+      }
+
+      function buildScene() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xfaf9f5);
+
+        toonGradient = createToonRamp();
+
+        // Warm upper-side key light, broad hemisphere & cool fill (Stroked-Toon calibration)
+        const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0xd8d3c8, 1.45);
+        scene.add(hemiLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff7ea, 2.35);
+        keyLight.position.set(12, 18, 10);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.width = 2048;
+        keyLight.shadow.mapSize.height = 2048;
+        keyLight.shadow.camera.near = 2;
+        keyLight.shadow.camera.far = 48;
+        keyLight.shadow.camera.left = -12;
+        keyLight.shadow.camera.right = 12;
+        keyLight.shadow.camera.top = 12;
+        keyLight.shadow.camera.bottom = -12;
+        keyLight.shadow.bias = -0.0004;
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0xd9e6f2, 0.68);
+        fillLight.position.set(-10, 8, -9);
+        scene.add(fillLight);
+
+        // 1. ARCHITECTURAL ISOMETRIC SLAB (17.5 x 12.6 x 0.56 m)
+        const slabGroup = new THREE.Group();
+        const slabPlinthGeo = createBeveledBoxGeo(17.6, 0.42, 12.6, 0.22, 0.05);
+        const slabPlinth = buildMesh(slabPlinthGeo, makeToonMat(0xdad4c5), {
+          pos: [0, -0.25, 0],
+          castShadow: false
+        });
+        slabGroup.add(slabPlinth);
+
+        const deckGeo = createBeveledBoxGeo(17.1, 0.12, 12.1, 0.16, 0.025);
+        const deck = buildMesh(deckGeo, makeToonMat(0xf4f0e6), {
+          pos: [0, -0.02, 0],
+          castShadow: false
+        });
+        slabGroup.add(deck);
+
+        // Subtle architectural tile grid grooves on the floor
+        const grooveMat = makeToonMat(0xe5dfd1);
+        for (let gx = -6; gx <= 6; gx += 3) {
+          const strip = new THREE.BoxGeometry(0.04, 0.01, 11.4);
+          slabGroup.add(buildMesh(strip, grooveMat, { pos: [gx, 0.042, 0], outline: false, castShadow: false }));
+        }
+        for (let gz = -4; gz <= 4; gz += 2.6) {
+          const strip = new THREE.BoxGeometry(16.4, 0.01, 0.04);
+          slabGroup.add(buildMesh(strip, grooveMat, { pos: [0, 0.042, gz], outline: false, castShadow: false }));
+        }
+
+        // Raised pavement zone pads under each station
+        const padCoords = [
+          { x: -5.2, z: -0.7, w: 3.6, d: 2.8, hex: 0xe6eff2 },
+          { x: -5.2, z: 3.2, w: 3.8, d: 3.0, hex: 0xebe6d9 },
+          { x: 0.0, z: 3.1, w: 3.4, d: 2.7, hex: 0xf2ece1 },
+          { x: 5.2, z: 2.8, w: 3.8, d: 2.9, hex: 0xf5e6c4 },
+          { x: 5.2, z: -1.1, w: 3.6, d: 2.8, hex: 0xe7f3ed },
+          { x: 0.0, z: -3.6, w: 5.2, d: 3.0, hex: 0xe8e4d8 }
+        ];
+        padCoords.forEach(function (pc) {
+          const padGeo = createBeveledBoxGeo(pc.w, 0.08, pc.d, 0.1, 0.02);
+          slabGroup.add(buildMesh(padGeo, makeToonMat(pc.hex), {
+            pos: [pc.x, 0.06, pc.z],
+            castShadow: false
+          }));
+        });
+        scene.add(slabGroup);
+
+        // 2. STATION 1 — MEJA BILLING & PENJUALAN (ANM-01: INV-18102)
+        const s1 = new THREE.Group();
+        s1.position.set(-5.2, 0.1, -0.7);
+        s1.add(createContactShadowDisc(1.75, 0.25));
+        const s1Desk = createDeskAssembly(2.4, 1.3, 0.78, 0xd8c3a5, 0x3b424c);
+        s1.add(s1Desk);
+        // Monitor & Ledger
+        const s1Mon = createMonitor3D(0x1f4e5f);
+        s1Mon.position.set(-0.65, 0.88, -0.22);
+        s1Mon.rotation.y = 0.22;
+        s1.add(s1Mon);
+        // Open Sales Journal
+        const journalBase = createBeveledBoxGeo(0.68, 0.06, 0.48, 0.02, 0.01);
+        s1.add(buildMesh(journalBase, makeToonMat(0x1f4e5f), { pos: [0.05, 0.91, -0.18] }));
+        const journalPages = createBeveledBoxGeo(0.62, 0.04, 0.42, 0.01, 0.006);
+        s1.add(buildMesh(journalPages, makeToonMat(0xfdfbf6), { pos: [0.05, 0.95, -0.18] }));
+        // Artifact 3D: Faktur INV-18102 (Rp 450jt - Red Alert Stamp)
+        const inv18102 = createDocumentArtifact3D(0.58, 0.74, 0xfffdf8, 0x1f4e5f, 0xb42318, 4);
+        inv18102.position.set(0.05, 1.18, 0.34);
+        inv18102.rotation.x = 0.65;
+        s1.add(inv18102);
+        // Missing Surat Jalan Slot (Empty Red Tray)
+        const missingTray = createBeveledBoxGeo(0.58, 0.05, 0.56, 0.03, 0.01);
+        s1.add(buildMesh(missingTray, makeToonMat(0xfdeceb), { pos: [0.76, 0.91, 0.18] }));
+        const missingFrame = createBeveledBoxGeo(0.42, 0.03, 0.42, 0.02, 0.008);
+        s1.add(buildMesh(missingFrame, makeToonMat(0xb42318), { pos: [0.76, 0.94, 0.18] }));
+        // Removable frosted partition shell (X-Ray target)
+        const s1PartitionGeo = createBeveledBoxGeo(2.5, 1.35, 0.08, 0.03, 0.015);
+        const s1Partition = buildMesh(s1PartitionGeo, makeToonMat(0xc8d6dc), { pos: [0, 0.68, -0.82] });
+        s1.add(s1Partition);
+        registerStationMeshes('S1', s1, [s1Partition]);
+        scene.add(s1);
+        stationGroups.S1 = s1;
+        stationAnchors.S1 = new THREE.Vector3(-5.2, 2.0, -0.7);
+
+        // 3. STATION 2 — AREA GUDANG & PENGIRIMAN (ANM-02: BL-9018)
+        const s2 = new THREE.Group();
+        s2.position.set(-5.2, 0.1, 3.2);
+        s2.add(createContactShadowDisc(1.85, 0.28));
+        // Wooden Shipping Pallet
+        const palletDeck = createBeveledBoxGeo(2.2, 0.08, 1.7, 0.03, 0.015);
+        s2.add(buildMesh(palletDeck, makeToonMat(0xc89d66), { pos: [-0.25, 0.12, 0] }));
+        const palletRunnerGeo = createBeveledBoxGeo(0.18, 0.08, 1.65, 0.02, 0.01);
+        [-0.95, 0, 0.95].forEach(function (px) {
+          s2.add(buildMesh(palletRunnerGeo, makeToonMat(0xa47b48), { pos: [-0.25 + px * 0.85, 0.04, 0] }));
+        });
+        // Stacked Consumer Goods Crates
+        const crate1 = createCrate3D(0.95, 0.72, 0.88, 0xd9b382, 0x1f4e5f);
+        crate1.position.set(-0.65, 0.16, -0.2);
+        s2.add(crate1);
+        const crate2 = createCrate3D(0.85, 0.62, 0.82, 0xcba16d, 0xd99000);
+        crate2.position.set(0.32, 0.16, 0.15);
+        s2.add(crate2);
+        const crate3 = createCrate3D(0.76, 0.56, 0.72, 0xe4c59a, 0x2b6e52);
+        crate3.position.set(-0.55, 0.88, -0.15);
+        s2.add(crate3);
+        // Artifact 3D: Surat Jalan BL-9018 resting on crate2
+        const bl9018 = createDocumentArtifact3D(0.56, 0.72, 0xfaf6eb, 0x2b6e52, 0xd99000, 3);
+        bl9018.position.set(0.32, 0.98, 0.35);
+        bl9018.rotation.x = 0.55;
+        s2.add(bl9018);
+        // Warehouse Enclosure Frame (X-Ray Shell)
+        const s2ArchGroup = new THREE.Group();
+        const wallBack = buildMesh(createBeveledBoxGeo(2.8, 1.75, 0.1, 0.03, 0.015), makeToonMat(0xbec6c9), { pos: [-0.2, 0.88, -1.05] });
+        const wallSide = buildMesh(createBeveledBoxGeo(0.1, 1.75, 2.2, 0.03, 0.015), makeToonMat(0xbec6c9), { pos: [-1.55, 0.88, 0.0] });
+        s2ArchGroup.add(wallBack, wallSide);
+        s2.add(s2ArchGroup);
+        // Unbilled Alert Pedestal
+        const unbilledPed = buildMesh(createBeveledBoxGeo(0.54, 0.7, 0.54, 0.04, 0.015), makeToonMat(0x3a3f45), { pos: [1.15, 0.35, -0.25] });
+        const emptyInvSlot = buildMesh(createBeveledBoxGeo(0.42, 0.05, 0.42, 0.02, 0.008), makeToonMat(0xb42318), { pos: [1.15, 0.73, -0.25] });
+        s2.add(unbilledPed, emptyInvSlot);
+        registerStationMeshes('S2', s2, [wallBack, wallSide]);
+        scene.add(s2);
+        stationGroups.S2 = s2;
+        stationAnchors.S2 = new THREE.Vector3(-5.2, 2.1, 3.2);
+
+        // 4. STATION 3 — MEJA OTORISASI KREDIT (ANM-03: INV-18103 vs Limit 50jt)
+        const s3 = new THREE.Group();
+        s3.position.set(0.0, 0.1, 3.1);
+        s3.add(createContactShadowDisc(1.65, 0.24));
+        const s3Desk = createDeskAssembly(2.1, 1.2, 0.78, 0xe0d6c3, 0x2e353d);
+        s3.add(s3Desk);
+        // Artifact 3D: Faktur INV-18103 (Rp 80jt - Tall Warning)
+        const inv18103 = createDocumentArtifact3D(0.56, 0.72, 0xfffdf8, 0xb42318, 0xb42318, 3);
+        inv18103.position.set(-0.42, 1.16, 0.22);
+        inv18103.rotation.x = 0.6;
+        s3.add(inv18103);
+        // Artifact 3D: Kartu Limit Kredit (Rp 50jt)
+        const limitCard = createDocumentArtifact3D(0.52, 0.38, 0xe6eff2, 0x1f4e5f, 0x785008, 2);
+        limitCard.position.set(0.32, 0.92, 0.25);
+        s3.add(limitCard);
+        // Credit Limit Gauge Pillar + Pulsing Alert Beacon
+        const gaugeBase = buildMesh(createBeveledBoxGeo(0.36, 0.55, 0.36, 0.04, 0.015), makeToonMat(0x2b3138), { pos: [0.32, 1.15, -0.25] });
+        const limitThresholdBar = buildMesh(createBeveledBoxGeo(0.42, 0.05, 0.42, 0.02, 0.008), makeToonMat(0xd99000), { pos: [0.32, 1.25, -0.25] });
+        const beaconGeo = new THREE.CylinderGeometry(0.12, 0.14, 0.24, 16);
+        const beaconMesh = buildMesh(beaconGeo, makeToonMat(0xb42318), { pos: [0.32, 1.54, -0.25] });
+        s3.add(gaugeBase, limitThresholdBar, beaconMesh);
+        animatedActors.beaconMesh = beaconMesh;
+        // Credit Filing Cabinet with Shell Cover (X-Ray reveals inner folders!)
+        const cabGroup = new THREE.Group();
+        cabGroup.position.set(-1.35, 0, -0.1);
+        const cabInner1 = buildMesh(createBeveledBoxGeo(0.52, 0.32, 0.56, 0.02, 0.01), makeToonMat(0xd99000), { pos: [0, 0.32, 0] });
+        const cabInner2 = buildMesh(createBeveledBoxGeo(0.52, 0.32, 0.56, 0.02, 0.01), makeToonMat(0xb42318), { pos: [0, 0.72, 0] });
+        const cabShell = buildMesh(createBeveledBoxGeo(0.68, 1.12, 0.72, 0.04, 0.02), makeToonMat(0x7c8691), { pos: [0, 0.56, 0] });
+        cabGroup.add(cabInner1, cabInner2, cabShell);
+        s3.add(cabGroup);
+        registerStationMeshes('S3', s3, [cabShell]);
+        scene.add(s3);
+        stationGroups.S3 = s3;
+        stationAnchors.S3 = new THREE.Vector3(0.0, 2.1, 3.1);
+
+        // 5. STATION 4 — POS CUTOFF AKHIR TAHUN (ANM-04: BL-9020 & INV-18104)
+        const s4 = new THREE.Group();
+        s4.position.set(5.2, 0.1, 2.8);
+        s4.add(createContactShadowDisc(1.8, 0.26));
+        // Year-End Boundary Archway dividing 2023 (-X) and 2024 (+X)
+        const pillarL = buildMesh(createBeveledBoxGeo(0.22, 1.85, 0.24, 0.03, 0.015), makeToonMat(0x23272a), { pos: [0, 0.92, -0.95] });
+        const pillarR = buildMesh(createBeveledBoxGeo(0.22, 1.85, 0.24, 0.03, 0.015), makeToonMat(0x23272a), { pos: [0, 0.92, 0.95] });
+        const lintel = buildMesh(createBeveledBoxGeo(0.32, 0.28, 2.25, 0.04, 0.02), makeToonMat(0xf2b705), { pos: [0, 1.9, 0] });
+        const cutoffBarrier = buildMesh(createBeveledBoxGeo(0.06, 1.65, 1.7, 0.02, 0.01), makeToonMat(0xd99000), { pos: [0, 0.85, 0] });
+        s4.add(pillarL, pillarR, lintel, cutoffBarrier);
+        // 2023 Side Pedestal + BL-9020 (30 Des 2023)
+        const ped2023 = buildMesh(createBeveledBoxGeo(0.95, 0.65, 1.1, 0.04, 0.018), makeToonMat(0xe7f3ed), { pos: [-0.82, 0.32, 0.15] });
+        const bl9020 = createDocumentArtifact3D(0.56, 0.72, 0xfffdf8, 0x2b6e52, 0xd99000, 3);
+        bl9020.position.set(-0.82, 0.88, 0.22);
+        bl9020.rotation.x = 0.55;
+        // 2024 Side Pedestal + INV-18104 (3 Jan 2024)
+        const ped2024 = buildMesh(createBeveledBoxGeo(0.95, 0.65, 1.1, 0.04, 0.018), makeToonMat(0xfdeceb), { pos: [0.82, 0.32, 0.15] });
+        const inv18104 = createDocumentArtifact3D(0.56, 0.72, 0xfffdf8, 0xb42318, 0xb42318, 3);
+        inv18104.position.set(0.82, 0.88, 0.22);
+        inv18104.rotation.x = 0.55;
+        // Calendar Block 31 DES
+        const calBlock = buildMesh(createBeveledBoxGeo(0.44, 0.44, 0.36, 0.03, 0.015), makeToonMat(0xffffff), { pos: [-0.82, 0.88, -0.52] });
+        const calTop = buildMesh(createBeveledBoxGeo(0.46, 0.12, 0.38, 0.02, 0.008), makeToonMat(0xb42318), { pos: [-0.82, 1.12, -0.52] });
+        s4.add(ped2023, bl9020, ped2024, inv18104, calBlock, calTop);
+        registerStationMeshes('S4', s4, [cutoffBarrier]);
+        scene.add(s4);
+        stationGroups.S4 = s4;
+        stationAnchors.S4 = new THREE.Vector3(5.2, 2.35, 2.8);
+
+        // 6. STATION 5 — MEJA PENERIMAAN KAS & BANK (ANM-05: CK-7800 Lapping)
+        const s5 = new THREE.Group();
+        s5.position.set(5.2, 0.1, -1.1);
+        s5.add(createContactShadowDisc(1.75, 0.25));
+        const s5Counter = createDeskAssembly(2.3, 1.25, 0.82, 0xd8dfd8, 0x263238);
+        s5.add(s5Counter);
+        // Artifact 3D: Cek Bank CK-7800 (Rp 75jt)
+        const ck7800 = createDocumentArtifact3D(0.76, 0.42, 0xeaf4f0, 0x2b6e52, 0xb42318, 2);
+        ck7800.position.set(-0.42, 1.06, 0.25);
+        ck7800.rotation.x = 0.45;
+        s5.add(ck7800);
+        // Bank Deposit Slip & 14-Day Gap Visual
+        const date1 = buildMesh(createBeveledBoxGeo(0.36, 0.24, 0.28, 0.02, 0.01), makeToonMat(0x2b6e52), { pos: [-0.62, 1.04, -0.3] });
+        const gapBridge = buildMesh(createBeveledBoxGeo(0.55, 0.06, 0.12, 0.01, 0.005), makeToonMat(0xd99000), { pos: [-0.15, 1.0, -0.3] });
+        const date2 = buildMesh(createBeveledBoxGeo(0.36, 0.24, 0.28, 0.02, 0.01), makeToonMat(0xb42318), { pos: [0.32, 1.04, -0.3] });
+        s5.add(date1, gapBridge, date2);
+        // Safe Box with Removable Outer Shell (X-Ray reveals internal deposit bundle!)
+        const safeInner = buildMesh(createBeveledBoxGeo(0.54, 0.56, 0.52, 0.02, 0.01), makeToonMat(0xf2b705), { pos: [0.76, 1.22, 0.1] });
+        const safeShell = buildMesh(createBeveledBoxGeo(0.76, 0.82, 0.72, 0.05, 0.02), makeToonMat(0x4b5563), { pos: [0.76, 1.28, 0.1] });
+        const safeWheel = buildMesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 12), makeToonMat(0xd1d5db), {
+          pos: [0.76, 1.28, 0.48],
+          rot: [Math.PI / 2, 0, 0]
+        });
+        // Teller Glass Screen (Shell)
+        const tellerGlass = buildMesh(createBeveledBoxGeo(1.45, 0.75, 0.06, 0.02, 0.01), makeToonMat(0xb7d1dc), { pos: [-0.32, 1.25, 0.56] });
+        s5.add(safeInner, safeShell, safeWheel, tellerGlass);
+        registerStationMeshes('S5', s5, [safeShell, tellerGlass]);
+        scene.add(s5);
+        stationGroups.S5 = s5;
+        stationAnchors.S5 = new THREE.Vector3(5.2, 2.1, -1.1);
+
+        // 7. CENTRAL LEDGER HUB — BUKU BESAR & LAPORAN KEUANGAN
+        const hub = new THREE.Group();
+        hub.position.set(0.0, 0.1, -3.6);
+        hub.add(createContactShadowDisc(2.2, 0.26));
+        const hubDais = buildMesh(createBeveledBoxGeo(4.4, 0.26, 2.3, 0.1, 0.03), makeToonMat(0x23272a), { pos: [0, 0.13, 0] });
+        hub.add(hubDais);
+
+        // Column 1: 11200 Piutang Usaha (Base height represents Unaudited vs Audited)
+        const arPed = buildMesh(createBeveledBoxGeo(0.86, 0.18, 0.86, 0.04, 0.015), makeToonMat(0xf1efe8), { pos: [-1.25, 0.35, 0] });
+        const arBarGeo = createBeveledBoxGeo(0.58, 1.0, 0.58, 0.04, 0.015);
+        const arBar = buildMesh(arBarGeo, makeToonMat(0x1f4e5f), { pos: [-1.25, 0.94, 0] });
+        hub.add(arPed, arBar);
+        animatedActors.arBarMesh = arBar;
+
+        // Column 2: 41100 Penjualan Kredit
+        const salesPed = buildMesh(createBeveledBoxGeo(0.86, 0.18, 0.86, 0.04, 0.015), makeToonMat(0xf1efe8), { pos: [1.25, 0.35, 0] });
+        const salesBarGeo = createBeveledBoxGeo(0.58, 1.0, 0.58, 0.04, 0.015);
+        const salesBar = buildMesh(salesBarGeo, makeToonMat(0x2b6e52), { pos: [1.25, 0.94, 0] });
+        hub.add(salesPed, salesBar);
+        animatedActors.salesBarMesh = salesBar;
+
+        // Center Financial Statements Lectern + Audit Opinion Plinth
+        const lectern = buildMesh(createBeveledBoxGeo(1.05, 0.95, 0.8, 0.05, 0.02), makeToonMat(0xfaf9f5), { pos: [0, 0.72, 0.1] });
+        const fsDoc = createDocumentArtifact3D(0.78, 0.58, 0xffffff, 0x17181a, 0xf2b705, 4);
+        fsDoc.position.set(0, 1.24, 0.15);
+        fsDoc.rotation.x = 0.32;
+        // Opinion Seal Ring on top of Hub
+        const sealRing = buildMesh(new THREE.TorusGeometry(0.36, 0.055, 10, 24), makeToonMat(0xb42318), {
+          pos: [0, 1.82, -0.35]
+        });
+        animatedActors.hubSealRing = sealRing;
+        // Glass Archive Cover Shell (X-Ray target)
+        const hubCanopy = buildMesh(createBeveledBoxGeo(4.1, 1.9, 2.0, 0.08, 0.025), makeToonMat(0xcfdbe0), { pos: [0, 1.2, 0] });
+        hub.add(lectern, fsDoc, sealRing, hubCanopy);
+        registerStationMeshes('HUB', hub, [hubCanopy]);
+        scene.add(hub);
+        stationGroups.HUB = hub;
+        stationAnchors.HUB = new THREE.Vector3(0.0, 2.55, -3.6);
+
+        // 8. FLOOR CONDUIT RAILS & ANIMATED DIRECTION-OF-FLOW PARTICLES
+        buildFlowPaths();
+      }
+
+      function buildFlowPaths() {
+        // Forward Flow (Accounting Cycle / Tracing): S2 (Source BL) -> S1 (Journal/Billing) -> S3 (Credit) -> S4 (Cutoff) -> S5 (Cash) -> HUB (FS)
+        const forwardPts = [
+          new THREE.Vector3(-5.2, 0.26, 3.2),
+          new THREE.Vector3(-5.2, 0.26, 1.2),
+          new THREE.Vector3(-5.2, 0.26, -0.7),
+          new THREE.Vector3(-2.6, 0.26, 1.4),
+          new THREE.Vector3(0.0, 0.26, 3.1),
+          new THREE.Vector3(2.8, 0.26, 3.0),
+          new THREE.Vector3(5.2, 0.26, 2.8),
+          new THREE.Vector3(5.2, 0.26, 0.8),
+          new THREE.Vector3(5.2, 0.26, -1.1),
+          new THREE.Vector3(2.6, 0.26, -2.5),
+          new THREE.Vector3(0.0, 0.26, -3.6)
+        ];
+        const forwardCurve = new THREE.CatmullRomCurve3(forwardPts, false, 'catmullrom', 0.25);
+        animatedActors.forwardCurve = forwardCurve;
+
+        // Backward Flow (Audit Cycle / Vouching): HUB (FS/GL) -> S1 (Sales Journal/Invoice) -> S2 (Source BL) -> S4 (Cutoff) -> S5 (Cash)
+        const backwardPts = [
+          new THREE.Vector3(0.0, 0.42, -3.6),
+          new THREE.Vector3(-2.7, 0.42, -2.2),
+          new THREE.Vector3(-5.2, 0.42, -0.7),
+          new THREE.Vector3(-4.4, 0.42, 1.3),
+          new THREE.Vector3(-5.2, 0.42, 3.2),
+          new THREE.Vector3(0.0, 0.42, 2.0),
+          new THREE.Vector3(5.2, 0.42, 2.8),
+          new THREE.Vector3(5.2, 0.42, -1.1)
+        ];
+        const backwardCurve = new THREE.CatmullRomCurve3(backwardPts, false, 'catmullrom', 0.25);
+        animatedActors.backwardCurve = backwardCurve;
+
+        // Subtle track tubes on the slab so users always see the logical pathway
+        const fwdTube = new THREE.Mesh(
+          new THREE.TubeGeometry(forwardCurve, 80, 0.035, 6, false),
+          new THREE.MeshBasicMaterial({ color: 0x1f4e5f, transparent: true, opacity: 0.35 })
+        );
+        fwdTube.userData.isFx = true;
+        scene.add(fwdTube);
+
+        const bwdTube = new THREE.Mesh(
+          new THREE.TubeGeometry(backwardCurve, 70, 0.035, 6, false),
+          new THREE.MeshBasicMaterial({ color: 0xd99000, transparent: true, opacity: 0.35 })
+        );
+        bwdTube.userData.isFx = true;
+        scene.add(bwdTube);
+
+        // Un-outlined flat-shaded FX arrow meshes along each curve
+        const arrowGeo = createArrowGeometry();
+        for (let i = 0; i < 12; i++) {
+          const matF = new THREE.MeshBasicMaterial({ color: 0x1f4e5f, transparent: true, opacity: 0.95 });
+          const meshF = new THREE.Mesh(arrowGeo, matF);
+          meshF.userData.isFx = true;
+          meshF.userData.phaseOffset = i / 12;
+          scene.add(meshF);
+          animatedActors.forwardArrows.push(meshF);
+        }
+
+        for (let j = 0; j < 10; j++) {
+          const matB = new THREE.MeshBasicMaterial({ color: 0xd99000, transparent: true, opacity: 0.95 });
+          const meshB = new THREE.Mesh(arrowGeo, matB);
+          meshB.userData.isFx = true;
+          meshB.userData.phaseOffset = j / 10;
+          scene.add(meshB);
+          animatedActors.backwardArrows.push(meshB);
+        }
+      }
+
+      /* =========================================================================
+         4. SELECTION HIGHLIGHTING, DIMMING & X-RAY SHELL REVEAL
+         ========================================================================= */
+      function clearHighlightOverlays() {
+        while (highlightOverlays.length) {
+          const ov = highlightOverlays.pop();
+          if (ov.parent) ov.parent.remove(ov);
+          if (ov.geometry) ov.geometry.dispose();
+          if (ov.material) ov.material.dispose();
+        }
+      }
+
+      function applyVisualInspectionState() {
+        clearHighlightOverlays();
+        const sel = appState.selectedId;
+        const isOverview = !sel || sel === 'overview';
+
+        interactiveMeshes.forEach(function (mesh) {
+          const orig = originalMatMap.get(mesh);
+          if (!orig) return;
+
+          // Restore exact original material first
+          mesh.material = orig.material;
+          mesh.castShadow = orig.castShadow;
+          mesh.receiveShadow = orig.receiveShadow;
+
+          const stId = mesh.userData.stationId;
+          const isSelectedMesh = !isOverview && stId === sel;
+
+          // 1. Inside / X-Ray Ghosting for declared outer shell meshes
+          if (appState.xray && mesh.userData.isShell) {
+            const ghostMat = orig.material.clone();
+            ghostMat.transparent = true;
+            ghostMat.opacity = isSelectedMesh ? 0.22 : 0.14;
+            ghostMat.depthWrite = false;
+            mesh.material = ghostMat;
+            mesh.castShadow = false;
+            return;
+          }
+
+          // 2. Selection emphasis & context dimming
+          if (!isOverview) {
+            if (isSelectedMesh) {
+              const lifted = orig.material.clone();
+              lifted.color = orig.material.color.clone().lerp(new THREE.Color(0xffffff), 0.14);
+              mesh.material = lifted;
+
+              // Selective warm gold EdgesGeometry feature outline on selected assembly
+              const edgesGeo = new THREE.EdgesGeometry(mesh.geometry, 24);
+              const edgesMat = new THREE.LineBasicMaterial({ color: 0xf2b705, transparent: true, opacity: 0.95 });
+              const lines = new THREE.LineSegments(edgesGeo, edgesMat);
+              lines.userData.isFx = true;
+              mesh.add(lines);
+              highlightOverlays.push(lines);
+            } else {
+              const dimmed = orig.material.clone();
+              dimmed.color = orig.material.color.clone().lerp(new THREE.Color(0xdad6cc), 0.52);
+              mesh.material = dimmed;
+            }
+          }
+        });
+      }
+
+      /* =========================================================================
+         5. ORBIT CONTROLS, PICKING, FOCUS TWEEN & PROJECTED PINS
+         ========================================================================= */
+      function updateCameraFromOrbit() {
+        if (!camera) return;
+        const sinPhi = Math.sin(orbitState.phi);
+        const x = orbitState.target.x + orbitState.radius * sinPhi * Math.sin(orbitState.theta);
+        const y = orbitState.target.y + orbitState.radius * Math.cos(orbitState.phi);
+        const z = orbitState.target.z + orbitState.radius * sinPhi * Math.cos(orbitState.theta);
+        camera.position.set(x, y, z);
+        camera.lookAt(orbitState.target);
+      }
+
+      function focusCameraOnStation(stationId, immediate) {
+        const cfg = STATIONS[stationId] || STATIONS.overview;
+        const tgt = new THREE.Vector3(cfg.camTarget[0], cfg.camTarget[1], cfg.camTarget[2]);
+        const off = new THREE.Vector3(cfg.camOffset[0], cfg.camOffset[1], cfg.camOffset[2]);
+        const r = off.length();
+        const phi = Math.acos(Math.max(-0.98, Math.min(0.98, off.y / r)));
+        const theta = Math.atan2(off.x, off.z);
+
+        if (immediate || prefersReducedMotion) {
+          orbitState.target.copy(tgt);
+          orbitState.radius = r;
+          orbitState.phi = phi;
+          orbitState.theta = theta;
+          orbitState.tweening = false;
+          updateCameraFromOrbit();
+        } else {
+          orbitState.goalTarget.copy(tgt);
+          orbitState.goalRadius = r;
+          orbitState.goalPhi = phi;
+          orbitState.goalTheta = theta;
+          orbitState.tweening = true;
+        }
+      }
+
+      function resetHeroCamera() {
+        appState.selectedId = 'overview';
+        const selEl = document.getElementById('stationSelect');
+        if (selEl) selEl.value = 'overview';
+        if (prefersReducedMotion) {
+          orbitState.target.copy(HERO_ORBIT.target);
+          orbitState.radius = HERO_ORBIT.radius;
+          orbitState.phi = HERO_ORBIT.phi;
+          orbitState.theta = HERO_ORBIT.theta;
+          orbitState.tweening = false;
+          updateCameraFromOrbit();
+        } else {
+          orbitState.goalTarget.copy(HERO_ORBIT.target);
+          orbitState.goalRadius = HERO_ORBIT.radius;
+          orbitState.goalPhi = HERO_ORBIT.phi;
+          orbitState.goalTheta = HERO_ORBIT.theta;
+          orbitState.tweening = true;
+        }
+        applyVisualInspectionState();
+        updateStationUI();
+        addTrailLog(`Kamera direset ke sudut isometrik hero.`);
+        saveAppState();
+      }
+
+      function setupOrbitAndPicking() {
+        const raycaster = new THREE.Raycaster();
+        const ndc = new THREE.Vector2();
+
+        canvas.addEventListener('pointerdown', function (e) {
+          orbitState.tweening = false;
+          orbitState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          orbitState.pointerDownPos = { x: e.clientX, y: e.clientY };
+          orbitState.lastPointerPos = { x: e.clientX, y: e.clientY };
+          if (orbitState.pointers.size === 1) {
+            orbitState.dragging = true;
+          } else if (orbitState.pointers.size === 2) {
+            const pts = Array.from(orbitState.pointers.values());
+            orbitState.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          }
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (!orbitState.pointers.has(e.pointerId)) return;
+          orbitState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (orbitState.pointers.size === 2) {
+            const pts = Array.from(orbitState.pointers.values());
+            const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+            const delta = orbitState.lastPinchDist - dist;
+            orbitState.radius = Math.max(7.0, Math.min(34.0, orbitState.radius + delta * 0.04));
+            orbitState.lastPinchDist = dist;
+            updateCameraFromOrbit();
+            return;
+          }
+
+          if (!orbitState.dragging) return;
+          const dx = e.clientX - orbitState.lastPointerPos.x;
+          const dy = e.clientY - orbitState.lastPointerPos.y;
+          orbitState.lastPointerPos = { x: e.clientX, y: e.clientY };
+
+          orbitState.theta -= dx * 0.0075;
+          orbitState.phi = Math.max(0.28, Math.min(1.42, orbitState.phi - dy * 0.0065));
+          updateCameraFromOrbit();
+        });
+
+        function onPointerEnd(e) {
+          const wasSingle = orbitState.pointers.size === 1;
+          orbitState.pointers.delete(e.pointerId);
+          if (orbitState.pointers.size === 0) {
+            orbitState.dragging = false;
+            if (wasSingle && e.type === 'pointerup') {
+              const moved = Math.hypot(e.clientX - orbitState.pointerDownPos.x, e.clientY - orbitState.pointerDownPos.y);
+              if (moved < 6) {
+                const rect = canvas.getBoundingClientRect();
+                ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(ndc, camera);
+                const hits = raycaster.intersectObjects(interactiveMeshes, false);
+                if (hits.length > 0) {
+                  const hitStation = hits[0].object.userData.stationId;
+                  if (hitStation && STATIONS[hitStation]) {
+                    selectStation(hitStation, true);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        canvas.addEventListener('pointerup', onPointerEnd);
+        canvas.addEventListener('pointercancel', onPointerEnd);
+
+        canvas.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          orbitState.tweening = false;
+          orbitState.radius = Math.max(7.0, Math.min(34.0, orbitState.radius + e.deltaY * 0.015));
+          updateCameraFromOrbit();
+        }, { passive: false });
+
+        canvas.addEventListener('dblclick', function () {
+          resetHeroCamera();
+        });
+
+        canvas.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowLeft') {
+            orbitState.tweening = false;
+            orbitState.theta -= 0.1;
+            updateCameraFromOrbit();
+          } else if (e.key === 'ArrowRight') {
+            orbitState.tweening = false;
+            orbitState.theta += 0.1;
+            updateCameraFromOrbit();
+          } else if (e.key === 'ArrowUp') {
+            orbitState.tweening = false;
+            orbitState.phi = Math.max(0.28, orbitState.phi - 0.08);
+            updateCameraFromOrbit();
+          } else if (e.key === 'ArrowDown') {
+            orbitState.tweening = false;
+            orbitState.phi = Math.min(1.42, orbitState.phi + 0.08);
+            updateCameraFromOrbit();
+          } else if (e.key === 'r' || e.key === 'R') {
+            resetHeroCamera();
+          }
+        });
+      }
+
+      /* =========================================================================
+         6. 3D PROJECTED STATION PINS
+         ========================================================================= */
+      const pinButtons = {};
+
+      function createStationPins() {
+        if (!pinLayer) return;
+        pinLayer.innerHTML = '';
+        const defs = [
+          { id: 'S1', code: 'S1', label: 'INV-18102 (450jt)' },
+          { id: 'S2', code: 'S2', label: 'BL-9018 (180jt)' },
+          { id: 'S3', code: 'S3', label: 'INV-18103 (Limit)' },
+          { id: 'S4', code: 'S4', label: 'BL-9020 (Cutoff)' },
+          { id: 'S5', code: 'S5', label: 'CK-7800 (Kas)' },
+          { id: 'HUB', code: 'HUB', label: 'Buku Besar' }
+        ];
+        defs.forEach(function (d) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'station-pin' + (d.id === 'HUB' ? ' pin-hub' : '');
+          btn.innerHTML = `<span class="pin-dot" aria-hidden="true"></span><span class="pin-code">${d.code}</span><span>${d.label}</span>`;
+          btn.addEventListener('click', function () {
+            selectStation(d.id, true);
+          });
+          pinLayer.appendChild(btn);
+          pinButtons[d.id] = btn;
+        });
+      }
+
+      function updateProjectedPins() {
+        if (!camera || !stageWrap) return;
+        const w = stageWrap.clientWidth;
+        const h = stageWrap.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        Object.keys(pinButtons).forEach(function (id) {
+          const btn = pinButtons[id];
+          const anchor = stationAnchors[id];
+          if (!btn || !anchor) return;
+
+          const p = anchor.clone().project(camera);
+          if (p.z > 1) {
+            btn.style.display = 'none';
+            return;
+          }
+          const x = (p.x * 0.5 + 0.5) * w;
+          const y = (-p.y * 0.5 + 0.5) * h;
+
+          if (x < 30 || x > w - 30 || y < 56 || y > h - 48) {
+            btn.style.display = 'none';
+            return;
+          }
+          btn.style.display = 'inline-flex';
+          btn.style.left = Math.round(x) + 'px';
+          btn.style.top = Math.round(y) + 'px';
+
+          btn.classList.toggle('active', appState.selectedId === id);
+
+          let resolved = false;
+          if (id === 'S1') resolved = appState.aje1;
+          else if (id === 'S2') resolved = appState.aje2;
+          else if (id === 'S4') resolved = appState.aje3;
+          else if (id === 'HUB') resolved = appState.aje1 && appState.aje2 && appState.aje3;
+          btn.classList.toggle('pin-resolved', resolved);
+        });
+      }
+
+      /* =========================================================================
+         7. LEDGER RECONCILIATION, OPINION & UI UPDATES
+         ========================================================================= */
+      function updateReconciliationAndVisuals() {
+        const netAdj = (appState.aje1 ? -450000000 : 0) +
+                       (appState.aje2 ? 180000000 : 0) +
+                       (appState.aje3 ? 220000000 : 0);
+
+        const unauditedAr = 980000000;
+        const unauditedSales = 4200000000;
+        const auditedAr = unauditedAr + netAdj;
+        const auditedSales = unauditedSales + netAdj;
+
+        const netArCell = document.getElementById('netArCell');
+        const auditedArCell = document.getElementById('auditedArCell');
+        const netSalesCell = document.getElementById('netSalesCell');
+        const auditedSalesCell = document.getElementById('auditedSalesCell');
+
+        if (netArCell) {
+          netArCell.textContent = formatJuta(netAdj);
+          netArCell.className = 'num ' + (netAdj < 0 ? 'delta-neg' : netAdj > 0 ? 'delta-pos' : '');
+        }
+        if (auditedArCell) auditedArCell.textContent = formatJuta(auditedAr);
+        if (netSalesCell) {
+          netSalesCell.textContent = formatJuta(netAdj);
+          netSalesCell.className = 'num ' + (netAdj < 0 ? 'delta-neg' : netAdj > 0 ? 'delta-pos' : '');
+        }
+        if (auditedSalesCell) auditedSalesCell.textContent = formatJuta(auditedSales);
+
+        // Update 3D Hub Bar Heights & Opinion Ring Color
+        if (animatedActors.arBarMesh && animatedActors.salesBarMesh) {
+          const arScale = auditedAr / unauditedAr;
+          const salesScale = auditedSales / unauditedSales;
+          animatedActors.arBarMesh.scale.y = arScale;
+          animatedActors.arBarMesh.position.y = 0.44 + 0.5 * arScale;
+          animatedActors.salesBarMesh.scale.y = salesScale;
+          animatedActors.salesBarMesh.position.y = 0.44 + 0.5 * salesScale;
+        }
+
+        const countApplied = (appState.aje1 ? 1 : 0) + (appState.aje2 ? 1 : 0) + (appState.aje3 ? 1 : 0);
+        const hudBadge = document.getElementById('hudOpinionBadge');
+        const panelBadge = document.getElementById('panelOpinionBadge');
+        const opinionText = document.getElementById('opinionDetailText');
+        const btnAll = document.getElementById('btnToggleAllAje');
+
+        let badgeText = `Belum Disesuaikan`;
+        let badgeClass = `status-unadjusted`;
+        let ringColor = 0xb42318;
+        let detail = `Terdapat 3 salah saji material belum dikoreksi (neto Rp 50.000.000). Aktifkan AJE-1, AJE-2, dan AJE-3 untuk merekonsiliasi saldo.`;
+
+        if (countApplied === 3) {
+          badgeText = `WTP dengan Penyesuaian (WTP-P)`;
+          badgeClass = `status-wtpp`;
+          ringColor = 0x2b6e52;
+          detail = `Seluruh usulan AJE-1, AJE-2, dan AJE-3 disetujui. Piutang Usaha Rp 930jt & Penjualan Kredit Rp 4.150jt tersaji secara wajar (WTP-P).`;
+        } else if (countApplied > 0) {
+          badgeText = `Penyesuaian Parsial (${countApplied}/3)`;
+          badgeClass = `status-partial`;
+          ringColor = 0xd99000;
+          detail = `${countApplied} dari 3 jurnal AJE telah diterapkan. Selesaikan seluruh usulan penyesuaian untuk mencapai opini WTP-P.`;
+        }
+
+        if (hudBadge) {
+          hudBadge.textContent = badgeText;
+          hudBadge.className = 'opinion-badge ' + badgeClass;
+        }
+        if (panelBadge) {
+          panelBadge.textContent = badgeText;
+          panelBadge.className = 'opinion-badge ' + badgeClass;
+        }
+        if (opinionText) opinionText.textContent = detail;
+        if (btnAll) {
+          btnAll.textContent = countApplied === 3 ? `Reset Semua AJE` : `Terapkan Semua AJE`;
+        }
+        if (animatedActors.hubSealRing && animatedActors.hubSealRing.material) {
+          animatedActors.hubSealRing.material.color.setHex(ringColor);
+        }
+
+        // Sync Checkboxes & Card Highlights
+        const pairs = [
+          ['chkAje1', 'ajeCard1', appState.aje1],
+          ['chkAje2', 'ajeCard2', appState.aje2],
+          ['chkAje3', 'ajeCard3', appState.aje3]
+        ];
+        pairs.forEach(function (p) {
+          const chk = document.getElementById(p[0]);
+          const card = document.getElementById(p[1]);
+          if (chk) chk.checked = p[2];
+          if (card) card.classList.toggle('applied', p[2]);
+        });
+      }
+
+      function updateStationUI() {
+        const cfg = STATIONS[appState.selectedId] || STATIONS.overview;
+        const metaEl = document.getElementById('readoutMeta');
+        const titleEl = document.getElementById('readoutTitle');
+        const tagsEl = document.getElementById('readoutTags');
+        const expEl = document.getElementById('readoutExplain');
+        const activeTag = document.getElementById('activeStationTag');
+        const clearBtn = document.getElementById('btnClearSelection');
+        const selEl = document.getElementById('stationSelect');
+        const announcer = document.getElementById('announcer');
+
+        if (metaEl) metaEl.textContent = cfg.meta;
+        if (titleEl) titleEl.textContent = cfg.title;
+        if (expEl) expEl.textContent = cfg.explain;
+        if (activeTag) activeTag.textContent = cfg.code;
+        if (clearBtn) clearBtn.hidden = (cfg.id === 'overview');
+        if (selEl && selEl.value !== cfg.id) selEl.value = cfg.id;
+
+        if (tagsEl) {
+          tagsEl.innerHTML = '';
+          cfg.tags.forEach(function (t) {
+            const span = document.createElement('span');
+            span.className = 'tag ' + t.cls;
+            span.textContent = t.text;
+            tagsEl.appendChild(span);
+          });
+        }
+        if (announcer) {
+          announcer.textContent = `Menampilkan ${cfg.title}`;
+        }
+      }
+
+      function renderTrailLog() {
+        const logEl = document.getElementById('auditTrailLog');
+        if (!logEl) return;
+        if (appState.trail.length === 0) {
+          logEl.innerHTML = `<div class="trail-entry">Belum ada aktivitas pencatatan sesi ini. Pilih stasiun atau aktifkan AJE untuk merekam jejak audit.</div>`;
+          return;
+        }
+        logEl.innerHTML = appState.trail.map(function (item) {
+          return `<div class="trail-entry"><strong>[${item.ts}]</strong> ${item.msg}</div>`;
+        }).join('');
+      }
+
+      function selectStation(id, focusCamera) {
+        if (!STATIONS[id]) id = 'overview';
+        appState.selectedId = id;
+        if (focusCamera) focusCameraOnStation(id, false);
+        applyVisualInspectionState();
+        updateStationUI();
+        if (id !== 'overview') {
+          addTrailLog(`Inspeksi ${STATIONS[id].code}: ${STATIONS[id].title}`);
+        }
+        saveAppState();
+      }
+
+      function setFlowMode(mode) {
+        appState.flowMode = mode;
+        const btns = document.querySelectorAll('.flow-mode-btn');
+        btns.forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-flow') === mode);
+        });
+        const labelMap = {
+          both: 'Simultan (Tracing + Vouching)',
+          forward: 'Alur Maju (Tracing)',
+          backward: 'Alur Mundur (Vouching)',
+          off: 'Nonaktif'
+        };
+        addTrailLog(`Mode panah aliran diubah ke: ${labelMap[mode] || mode}`);
+        saveAppState();
+      }
+
+      function renderWalkthroughSteps() {
+        const container = document.getElementById('lessonSteps');
+        if (!container) return;
+        container.innerHTML = '';
+        WALKTHROUGH_STEPS.forEach(function (st, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'step-btn' + (appState.activeStepIdx === idx ? ' active' : '');
+          btn.innerHTML = `<span class="index-num">${st.step}</span><span><span class="step-title">${st.title}</span><span class="step-sub">${st.sub}</span></span>`;
+          btn.addEventListener('click', function () {
+            activateWalkthroughStep(idx);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function activateWalkthroughStep(idx) {
+        if (idx < 0) idx = WALKTHROUGH_STEPS.length - 1;
+        if (idx >= WALKTHROUGH_STEPS.length) idx = 0;
+        appState.activeStepIdx = idx;
+        const st = WALKTHROUGH_STEPS[idx];
+        setFlowMode(st.flow);
+        selectStation(st.stationId, false);
+        const expEl = document.getElementById('readoutExplain');
+        const metaEl = document.getElementById('readoutMeta');
+        if (metaEl) metaEl.textContent = `LANGKAH ${st.step} · ${STATIONS[st.stationId].code}`;
+        if (expEl) expEl.textContent = st.detail;
+        renderWalkthroughSteps();
+        saveAppState();
+      }
+
+      function switchTab(tabName) {
+        appState.activeTab = tabName;
+        const tabExplore = document.getElementById('tab-explore');
+        const tabLearn = document.getElementById('tab-learn');
+        const panelExplore = document.getElementById('explore-panel');
+        const panelLearn = document.getElementById('learn-panel');
+
+        const isExplore = tabName === 'explore';
+        if (tabExplore) {
+          tabExplore.setAttribute('aria-selected', String(isExplore));
+          tabExplore.tabIndex = isExplore ? 0 : -1;
+        }
+        if (tabLearn) {
+          tabLearn.setAttribute('aria-selected', String(!isExplore));
+          tabLearn.tabIndex = !isExplore ? 0 : -1;
+        }
+        if (panelExplore) panelExplore.hidden = !isExplore;
+        if (panelLearn) panelLearn.hidden = isExplore;
+
+        if (!isExplore) {
+          activateWalkthroughStep(appState.activeStepIdx);
+        }
+        saveAppState();
+      }
+
+      /* =========================================================================
+         8. RENDER LOOP & ANIMATION
+         ========================================================================= */
+      let animClock = 0;
+      let lastFrameTime = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        if (appState.playing && !prefersReducedMotion) {
+          animClock += dt;
+        }
+
+        // Smooth camera focus tween
+        if (orbitState.tweening) {
+          const alpha = 1 - Math.exp(-8.5 * dt);
+          orbitState.target.lerp(orbitState.goalTarget, alpha);
+          orbitState.radius += (orbitState.goalRadius - orbitState.radius) * alpha;
+          orbitState.phi += (orbitState.goalPhi - orbitState.phi) * alpha;
+          let dTheta = orbitState.goalTheta - orbitState.theta;
+          while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+          while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+          orbitState.theta += dTheta * alpha;
+          updateCameraFromOrbit();
+
+          if (
+            orbitState.target.distanceTo(orbitState.goalTarget) < 0.015 &&
+            Math.abs(orbitState.radius - orbitState.goalRadius) < 0.02 &&
+            Math.abs(dTheta) < 0.005
+          ) {
+            orbitState.tweening = false;
+          }
+        }
+
+        // Update animated particle arrows along Forward & Backward curves
+        const showForward = appState.flowMode === 'both' || appState.flowMode === 'forward';
+        const showBackward = appState.flowMode === 'both' || appState.flowMode === 'backward';
+
+        if (animatedActors.forwardCurve) {
+          animatedActors.forwardArrows.forEach(function (arrow) {
+            arrow.visible = showForward;
+            if (!showForward) return;
+            const t = (animClock * 0.11 + arrow.userData.phaseOffset) % 1;
+            const pos = animatedActors.forwardCurve.getPointAt(t);
+            const tan = animatedActors.forwardCurve.getTangentAt(t);
+            arrow.position.copy(pos);
+            arrow.position.y += 0.09;
+            arrow.lookAt(pos.x + tan.x, pos.y + 0.09 + tan.y, pos.z + tan.z);
+            const edgeFade = Math.min(t * 8, (1 - t) * 8, 1);
+            arrow.scale.setScalar(0.55 + 0.45 * edgeFade);
+          });
+        }
+
+        if (animatedActors.backwardCurve) {
+          animatedActors.backwardArrows.forEach(function (arrow) {
+            arrow.visible = showBackward;
+            if (!showBackward) return;
+            const t = (animClock * 0.12 + arrow.userData.phaseOffset) % 1;
+            const pos = animatedActors.backwardCurve.getPointAt(t);
+            const tan = animatedActors.backwardCurve.getTangentAt(t);
+            arrow.position.copy(pos);
+            arrow.position.y += 0.09;
+            arrow.lookAt(pos.x + tan.x, pos.y + 0.09 + tan.y, pos.z + tan.z);
+            const edgeFade = Math.min(t * 8, (1 - t) * 8, 1);
+            arrow.scale.setScalar(0.55 + 0.45 * edgeFade);
+          });
+        }
+
+        // Subtle pulse on Credit Warning Beacon & Hub Seal Ring
+        if (animatedActors.beaconMesh) {
+          const pulse = 1 + 0.12 * Math.sin(animClock * 4.2);
+          animatedActors.beaconMesh.scale.set(pulse, 1, pulse);
+        }
+        if (animatedActors.hubSealRing) {
+          animatedActors.hubSealRing.rotation.y = animClock * 0.65;
+        }
+
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+        updateProjectedPins();
+      }
+
+      function handleResize() {
+        if (!stageWrap || !renderer || !camera) return;
+        const w = stageWrap.clientWidth;
+        const h = stageWrap.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      /* =========================================================================
+         9. UI EVENT BINDINGS & INITIALIZATION
+         ========================================================================= */
+      function bindUIEvents() {
+        const tabExplore = document.getElementById('tab-explore');
+        const tabLearn = document.getElementById('tab-learn');
+        if (tabExplore) {
+          tabExplore.addEventListener('click', function () { switchTab('explore'); });
+          tabExplore.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === 'End') {
+              switchTab('learn');
+              if (tabLearn) tabLearn.focus();
+            }
+          });
+        }
+        if (tabLearn) {
+          tabLearn.addEventListener('click', function () { switchTab('learn'); });
+          tabLearn.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft' || e.key === 'Home') {
+              switchTab('explore');
+              if (tabExplore) tabExplore.focus();
+            }
+          });
+        }
+
+        const btnPlay = document.getElementById('btnPlay');
+        if (btnPlay) {
+          btnPlay.addEventListener('click', function () {
+            appState.playing = !appState.playing;
+            btnPlay.textContent = appState.playing ? `Jeda Alur` : `Putar Alur`;
+            saveAppState();
+          });
+        }
+
+        const stationOrder = ['overview', 'S1', 'S2', 'S3', 'S4', 'S5', 'HUB'];
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        if (btnPrev) {
+          btnPrev.addEventListener('click', function () {
+            if (appState.activeTab === 'learn') {
+              activateWalkthroughStep(appState.activeStepIdx - 1);
+            } else {
+              const i = stationOrder.indexOf(appState.selectedId);
+              const prevId = stationOrder[(i - 1 + stationOrder.length) % stationOrder.length];
+              selectStation(prevId, true);
+            }
+          });
+        }
+        if (btnNext) {
+          btnNext.addEventListener('click', function () {
+            if (appState.activeTab === 'learn') {
+              activateWalkthroughStep(appState.activeStepIdx + 1);
+            } else {
+              const i = stationOrder.indexOf(appState.selectedId);
+              const nextId = stationOrder[(i + 1) % stationOrder.length];
+              selectStation(nextId, true);
+            }
+          });
+        }
+
+        const btnReset = document.getElementById('btnReset');
+        if (btnReset) btnReset.addEventListener('click', resetHeroCamera);
+
+        const btnXray = document.getElementById('btnXray');
+        if (btnXray) {
+          btnXray.addEventListener('click', function () {
+            appState.xray = !appState.xray;
+            btnXray.setAttribute('aria-pressed', String(appState.xray));
+            applyVisualInspectionState();
+            addTrailLog(appState.xray ? `Mode Inside / X-Ray diaktifkan (partisi & brankas transparan).` : `Mode Inside / X-Ray dimatikan.`);
+            saveAppState();
+          });
+        }
+
+        const selEl = document.getElementById('stationSelect');
+        if (selEl) {
+          selEl.addEventListener('change', function () {
+            selectStation(selEl.value, true);
+          });
+        }
+
+        const clearBtn = document.getElementById('btnClearSelection');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', resetHeroCamera);
+        }
+
+        document.querySelectorAll('.flow-mode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const mode = btn.getAttribute('data-flow');
+            if (mode) setFlowMode(mode);
+          });
+        });
+
+        function onAjeToggle(key, labelText) {
+          appState[key] = !appState[key];
+          updateReconciliationAndVisuals();
+          addTrailLog(`${labelText} ${appState[key] ? 'DITERAPKAN' : 'DIBATALKAN'} ke Buku Besar.`);
+          saveAppState();
+        }
+
+        const chk1 = document.getElementById('chkAje1');
+        const chk2 = document.getElementById('chkAje2');
+        const chk3 = document.getElementById('chkAje3');
+        if (chk1) chk1.addEventListener('change', function () { onAjeToggle('aje1', 'AJE-1 (INV-18102 -450jt)'); });
+        if (chk2) chk2.addEventListener('change', function () { onAjeToggle('aje2', 'AJE-2 (BL-9018 +180jt)'); });
+        if (chk3) chk3.addEventListener('change', function () { onAjeToggle('aje3', 'AJE-3 (BL-9020 +220jt)'); });
+
+        const btnAll = document.getElementById('btnToggleAllAje');
+        if (btnAll) {
+          btnAll.addEventListener('click', function () {
+            const allOn = appState.aje1 && appState.aje2 && appState.aje3;
+            const nextVal = !allOn;
+            appState.aje1 = nextVal;
+            appState.aje2 = nextVal;
+            appState.aje3 = nextVal;
+            updateReconciliationAndVisuals();
+            addTrailLog(nextVal ? `Seluruh AJE-1, AJE-2, dan AJE-3 diterapkan → Opini WTP-P.` : `Seluruh AJE direset ke saldo Unaudited.`);
+            saveAppState();
+          });
+        }
+      }
+
+      async function init() {
+        // Initialize WebGL Renderer
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.NoToneMapping;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        camera = new THREE.PerspectiveCamera(26, 1.4, 0.5, 120);
+        updateCameraFromOrbit();
+
+        buildScene();
+        createStationPins();
+        setupOrbitAndPicking();
+        bindUIEvents();
+        renderWalkthroughSteps();
+
+        handleResize();
+        window.addEventListener('resize', handleResize);
+
+        // Load persisted state via Gemini Notebook Shim API
+        try {
+          if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+            const saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === 'object') {
+              if (saved.activeTab) appState.activeTab = saved.activeTab;
+              if (saved.selectedId && STATIONS[saved.selectedId]) appState.selectedId = saved.selectedId;
+              if (typeof saved.activeStepIdx === 'number') appState.activeStepIdx = saved.activeStepIdx;
+              if (saved.flowMode) appState.flowMode = saved.flowMode;
+              if (typeof saved.playing === 'boolean') appState.playing = saved.playing;
+              if (typeof saved.xray === 'boolean') appState.xray = saved.xray;
+              if (typeof saved.aje1 === 'boolean') appState.aje1 = saved.aje1;
+              if (typeof saved.aje2 === 'boolean') appState.aje2 = saved.aje2;
+              if (typeof saved.aje3 === 'boolean') appState.aje3 = saved.aje3;
+              if (Array.isArray(saved.trail)) appState.trail = saved.trail;
+            }
+          }
+        } catch (err) {
+          // Proceed with default state if no saved state exists
+        }
+
+        // Sync UI with loaded state
+        const btnPlay = document.getElementById('btnPlay');
+        if (btnPlay) btnPlay.textContent = appState.playing ? `Jeda Alur` : `Putar Alur`;
+
+        const btnXray = document.getElementById('btnXray');
+        if (btnXray) btnXray.setAttribute('aria-pressed', String(appState.xray));
+
+        document.querySelectorAll('.flow-mode-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-flow') === appState.flowMode);
+        });
+
+        updateReconciliationAndVisuals();
+        applyVisualInspectionState();
+        updateStationUI();
+        renderWalkthroughSteps();
+        renderTrailLog();
+
+        if (appState.selectedId !== 'overview') {
+          focusCameraOnStation(appState.selectedId, true);
+        }
+        if (appState.activeTab === 'learn') {
+          switchTab('learn');
+        }
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
